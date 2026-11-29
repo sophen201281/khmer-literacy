@@ -2,13 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Grapheme tiles</title>
 <style>
   :root {
     color-scheme: light dark;
     --page: #e8e8e3;
-    --hint: #55554f;
     --paper: #ffffff;
     --frame: #2a2a3a;
     --label: #77777f;
@@ -21,28 +20,24 @@
   @media (prefers-color-scheme: dark) {
     :root {
       --page: #1b1b19;
-      --hint: #a9a9a0;
     }
   }
 
   * { box-sizing: border-box; }
 
+  html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+  html, body { height: 100%; }
   body {
     margin: 0;
-    padding: max(16px, env(safe-area-inset-top, 0px)) 12px max(32px, env(safe-area-inset-bottom, 0px));
+    overflow-x: hidden;
+    padding: max(16px, env(safe-area-inset-top, 0px)) max(12px, env(safe-area-inset-right, 0px)) max(32px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px));
     background: var(--page);
     font-family: "Sassoon Primary", "Andika", "Century Gothic", "Trebuchet MS", system-ui, sans-serif;
+    font-weight: 700;
   }
 
-  .hint {
-    max-width: 960px;
-    margin: 0 auto 12px;
-    color: var(--hint);
-    font-size: 15px;
-    line-height: 1.45;
-  }
-
-  /* The board is laid out at a fixed 960px "design" width and scaled to fit the screen. */
+  /* The board is laid out at a fixed "design" width and scaled to fit the screen. */
   #wrap { position: relative; margin: 0 auto; }
 
   #board {
@@ -65,15 +60,12 @@
   }
   .row {
     display: grid;
-    grid-template-columns: repeat(9, 1fr);
+    grid-template-columns: repeat(var(--cols, 9), 1fr);
     gap: 12px 10px;
   }
-  .row .tile.wide { grid-column: span 3; }
+  .row .tile.wide { grid-column: span var(--span, 3); }
   .stock-tile { cursor: grab; }
 
-  /* Small screens: 5 columns, so tiles stay big enough to read and tap */
-  #board.compact .row { grid-template-columns: repeat(5, 1fr); }
-  #board.compact .row .tile.wide { grid-column: span 2; }
 
   /* ---------- work areas ---------- */
   .box {
@@ -82,6 +74,7 @@
     padding: 10px 14px;
     color: var(--label);
     font-size: 22px;
+    font-weight: 700;
   }
   .box.needed { margin-top: 24px; height: 150px; }
   .box.words  { margin-top: 20px; height: 110px; }
@@ -92,12 +85,14 @@
     top: 8px;
     font: inherit;
     font-size: 16px;
+    font-weight: 700;
     color: var(--ink);
     background: #f1f1ee;
     border: 1.5px solid var(--frame);
     border-radius: 4px;
     padding: 3px 12px;
     cursor: pointer;
+    touch-action: manipulation;
   }
   #clear:hover { background: #e4e4df; }
   #clear:focus-visible { outline: 3px solid var(--target); outline-offset: 2px; }
@@ -114,11 +109,13 @@
     border-radius: 3px;
     box-shadow: -1.5px 1.5px 0 var(--edge);
     font-size: 34px;
+    font-weight: 700;
     line-height: 1;
     color: var(--ink);
     touch-action: none;
     user-select: none;
     -webkit-user-select: none;
+    -webkit-touch-callout: none;
   }
   .tile.red { color: var(--red); }
   .tile.long { font-size: 29px; }
@@ -129,13 +126,13 @@
     top: 50%;
     transform: translate(-50%, -50%);
     margin-top: -1px;
+    font-weight: 700;
   }
   .tile.split span:first-child { left: var(--la); }
   .tile.split span:last-child  { left: var(--lb); }
 
   /* The holder: a slot in the middle of a long tile that carries one tile */
   #board { --slot: 92.44px; --la: 18%; --lb: 77%; }
-  #board.compact { --slot: 86.4px; --la: 13%; --lb: 87%; }
   .tile.split::after {
     content: "";
     position: absolute;
@@ -203,8 +200,6 @@
 </head>
 <body>
 
-<p class="hint">Drag a tile onto the mat. Drop it edge to edge against another tile to join them. Drag a tile out of a word to pull it apart, and drop tiles back on the grid to put them away. The long tiles have a slot in the middle: drop a tile there and it rides along with the long tile.</p>
-
 <div id="wrap">
   <div id="board">
     <div id="stock"></div>
@@ -247,7 +242,6 @@
   const stock = document.getElementById('stock');
   const layer = document.getElementById('layer');
   const clearBtn = document.getElementById('clear');
-  const hint = document.querySelector('.hint');
 
   let scale = 1;
   const tiles = new Set();
@@ -291,7 +285,7 @@
 
   /* ---------- scaling & responsive layout ---------- */
   // Wide screens use the 9-column layout; narrow screens switch to 5 columns.
-  // Either way the board is scaled to fit the available width.
+  // Either way the board is scaled to fit the available width (and height, when legible).
   function remap(oldDW, oldH) {
     const cell = stock.querySelector('.stock-tile:not(.wide)').offsetWidth;
     const wide = stock.querySelector('.stock-tile.wide').offsetWidth;
@@ -314,36 +308,56 @@
     });
   }
 
+  // The board keeps the same grid and is scaled to fit the screen's width and height.
+  // One fixed grid (9 columns, 10 rows) on every device; only the scale changes.
+  const LAYOUTS = [
+    { cols: 9, span: 3, cell: 92.44, la: '18%', lb: '77%' }
+  ];
+  let cur = null;
+
+  function applyLayout(L) {
+    const dw = 48 + L.cols * L.cell + (L.cols - 1) * 10;
+    board.style.setProperty('--cols', L.cols);
+    board.style.setProperty('--span', L.span);
+    board.style.setProperty('--slot', L.cell + 'px');
+    board.style.setProperty('--la', L.la);
+    board.style.setProperty('--lb', L.lb);
+    board.style.width = dw + 'px';
+    return dw;
+  }
+
   function fit() {
-    const avail = page.clientWidth - 24;
-    const wantCompact = avail < 700;
-    if (!fitted || wantCompact !== compact) {
-      const oldDW = DW, oldH = board.offsetHeight;
-      compact = wantCompact;
-      DW = compact ? 520 : 960;
-      board.classList.toggle('compact', compact);
-      board.style.width = DW + 'px';
-      if (fitted && !drag) remap(oldDW, oldH);
-      fitted = true;
+    const cs = getComputedStyle(page);
+    const padX = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
+    const padY = parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    const availW = Math.max(200, page.clientWidth - padX);
+    const viewH = (window.visualViewport ? window.visualViewport.height : 0) || document.documentElement.clientHeight;
+    const availH = Math.max(200, viewH - padY);
+    const oldDW = DW, oldH = board.offsetHeight;
+
+    let best = cur;
+    if (!drag || !cur) {
+      let bestScale = -1;
+      for (const L of LAYOUTS) {
+        const dw = applyLayout(L);
+        const sc = Math.min(availW / dw, availH / board.offsetHeight, 1.5);
+        if (sc > bestScale + 0.001) { bestScale = sc; best = L; }
+      }
     }
-    // Fit the width, and on screens big enough to do it legibly, the height too,
-    // so the whole board is visible without scrolling.
-    const wScale = Math.min(avail / DW, 1.25);
-    const sizeFor = sc => {
-      hint.style.maxWidth = DW * sc + 'px';
-      const hintH = hint.offsetHeight + 12;
-      const padV = 16 + 24;
-      return (document.documentElement.clientHeight - hintH - padV) / board.offsetHeight;
-    };
-    const hScale = sizeFor(wScale);
-    scale = Math.min(wScale, Math.max(hScale, Math.min(wScale, 0.6)));
-    hint.style.maxWidth = DW * scale + 'px';
+    const changed = best !== cur;
+    DW = applyLayout(best);
+    cur = best;
+    if (fitted && changed && oldH > 0) remap(oldDW, oldH);
+    fitted = true;
+
+    scale = Math.max(0.15, Math.min(availW / DW, availH / board.offsetHeight, 1.5));
     board.style.transform = 'scale(' + scale + ')';
     wrap.style.width = DW * scale + 'px';
     wrap.style.height = board.offsetHeight * scale + 'px';
   }
   window.addEventListener('resize', fit);
-  window.addEventListener('orientationchange', fit);
+  window.addEventListener('orientationchange', () => setTimeout(fit, 150));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
   fit();
 
   const local = (cx, cy) => {
@@ -470,6 +484,27 @@
     if (snapEl) snapEl.classList.add(cls);
   }
 
+  /* ---------- tap a grapheme: it moves to "Put graphemes needed here" ---------- */
+  function sendToNeeded(src) {
+    const box = board.querySelector('.box.needed');
+    const w = src.getBoundingClientRect().width / scale;
+    const x0 = box.offsetLeft + 14, y0 = box.offsetTop + 36, step = 58, mx = 8, my = 2;
+    const free = (x, y) => {
+      for (const t of tiles) {
+        if (t.holder) continue;
+        if (x < t.x + t.w + mx && x + w > t.x - mx && y < t.y + TH + my && y + TH > t.y - my) return false;
+      }
+      return true;
+    };
+    for (let row = 0; row < 2; row++) {
+      const y = y0 + row * step;
+      for (let x = x0; x + w <= DW - 24; x += 2) {
+        if (free(x, y)) { addTile(src.dataset.raw, x, y, w); return; }
+      }
+    }
+    // both rows are full: leave it out rather than stacking tiles on top of each other
+  }
+
   /* ---------- dragging ---------- */
   const overStock = (cx, cy) => {
     const r = stock.getBoundingClientRect();
@@ -553,7 +588,10 @@
     const d = drag;
     drag = null;
     showSnap(null);
-    if (!d.moved) return;
+    if (!d.moved) {
+      if (allowSnap && d.kind === 'stock') sendToNeeded(d.el);   // a tap sends the grapheme up
+      return;
+    }
     d.all.forEach(g => g.el.classList.remove('dragging', 'discard'));
     if (overStock(e.clientX, e.clientY)) {
       d.all.forEach(removeTile);
