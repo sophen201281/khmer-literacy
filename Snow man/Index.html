@@ -1,1 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Feed the Grapheme Snowman</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--w:max(240px,min(94vw,700px,calc((100vh - 130px)/1.24)));--bg:#f3eee8;--ink:#1d1a1a;--card:#f4ece6;--poster:#f2303f;--line:#2a1414;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1c1618;--ink:#f3e9e4}}
+:root[data-theme="dark"]{--bg:#1c1618;--ink:#f3e9e4}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Andika',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;padding:12px 0 24px;user-select:none;-webkit-user-select:none}
+.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;width:var(--w);margin-bottom:10px}
+.bar b{font-size:1.05rem}
+button{font:inherit;border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer}
+button:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+#poster{--u:calc(var(--w)/100);position:relative;width:var(--w);height:calc(var(--u)*124);background:var(--poster);border-radius:calc(var(--u)*1);overflow:hidden;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+#belly{position:absolute;left:50%;top:calc(var(--u)*34);width:calc(var(--u)*86);height:calc(var(--u)*86);margin-left:calc(var(--u)*-43);border:calc(var(--u)*.55) solid var(--line);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(var(--u)*1.2);padding-top:calc(var(--u)*10)}
+.arm{position:absolute;top:calc(var(--u)*48);width:calc(var(--u)*13);height:calc(var(--u)*30);border:calc(var(--u)*.55) solid var(--line);border-radius:50%}
+.arm.l{left:calc(var(--u)*2)}.arm.r{right:calc(var(--u)*2)}
+.row{display:flex;gap:calc(var(--u)*1.2)}
+#head{position:absolute;left:50%;top:calc(var(--u)*7);width:calc(var(--u)*32);height:calc(var(--u)*32);margin-left:calc(var(--u)*-16);background:var(--poster);border:calc(var(--u)*.55) solid var(--line);border-radius:50%;z-index:2}
+#hat{position:absolute;left:calc(var(--u)*57);top:calc(var(--u)*2);width:calc(var(--u)*20);height:calc(var(--u)*13);background:#1a0f10;clip-path:polygon(0 100%,100% 0,35% 100%);z-index:3;transform:rotate(-4deg)}
+.eye{position:absolute;top:34%;width:calc(var(--u)*2.6);height:calc(var(--u)*2.2);background:#1a0f10}
+.eye.l{left:26%}.eye.r{right:22%}
+.nose{position:absolute;left:46%;top:49%;width:calc(var(--u)*2.2);height:calc(var(--u)*2.2);border-radius:50%;background:#1a0f10}
+#mouth{position:absolute;left:50%;top:60%;width:calc(var(--u)*13);height:calc(var(--u)*7);margin-left:calc(var(--u)*-6.5);border-bottom:calc(var(--u)*.6) solid var(--line);border-radius:0 0 50% 50%;transition:all .15s}
+#mouth.hot{background:rgba(255,255,255,.35);transform:scale(1.2)}
+#mouth.chomp{background:#4a0b12;border-top:calc(var(--u)*.6) solid var(--line);border-radius:50%;height:calc(var(--u)*8);animation:chomp .5s}
+@keyframes chomp{0%,100%{transform:scale(1)}30%{transform:scale(1.25,1.4)}60%{transform:scale(1.1,.7)}}
+.card{width:calc(var(--u)*12.8);height:calc(var(--u)*8);background:var(--card);color:#1d1414;border-radius:50% 50% 14% 14%/70% 70% 14% 14%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*3.8);font-weight:700;cursor:grab;touch-action:none;position:relative;box-shadow:0 1px 0 rgba(0,0,0,.25);transition:opacity .25s}
+.card:focus-visible{outline:3px solid #ffb703}
+.card.br span::before{content:"";position:absolute;left:50%;top:calc(var(--u)*1.1);width:calc(var(--u)*3.2);height:calc(var(--u)*1);margin-left:calc(var(--u)*-1.6);border-bottom:calc(var(--u)*.45) solid #1d1414;border-radius:0 0 50% 50%}
+.card.fed{visibility:hidden}
+#bubble{position:absolute;left:calc(var(--u)*3);top:calc(var(--u)*5);width:calc(var(--u)*27);height:calc(var(--u)*17);background:#fff;color:#1d1414;border:calc(var(--u)*.55) solid var(--line);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*7.5);font-weight:700;opacity:0;transform:scale(.5);z-index:4}
+#bubble.on{opacity:1;transform:scale(1)}
+#bubble .card{transform:scale(1.4);cursor:default;box-shadow:0 1px 0 rgba(0,0,0,.25)}
+#bubble.pop{animation:pop .4s ease-out}
+#bubble::after{content:"";position:absolute;right:calc(var(--u)*-3.5);bottom:calc(var(--u)*-3);width:calc(var(--u)*5);height:calc(var(--u)*5);background:#fff;border-right:calc(var(--u)*.55) solid var(--line);border-bottom:calc(var(--u)*.55) solid var(--line);transform:rotate(-30deg) skew(20deg);border-radius:0 0 80% 0}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.12)}100%{transform:scale(1)}}
+.card.ghost{position:fixed;z-index:99;pointer-events:none;cursor:grabbing;transform:scale(1.2) rotate(-4deg);box-shadow:0 8px 16px rgba(0,0,0,.35);margin:0}
+.card.lift{opacity:.4}
+#say{min-height:2.2em;margin:12px 0 0;font-size:1.4rem;font-weight:700;text-align:center}
+.hint{margin:4px 12px 0;font-size:.9rem;opacity:.75;text-align:center}
+@media (prefers-reduced-motion:reduce){#mouth.chomp{animation:none}}
+</style>
+</head>
+<body>
+<div class="bar"><b>Feed the snowman</b><span id="count">0 / 30 fed</span><button id="reset" type="button">Start over</button></div>
+<div id="poster">
+  <div id="hat"></div>
+  <div id="bubble" aria-hidden="true"></div>
+  <div id="head"><div class="eye l"></div><div class="eye r"></div><div class="nose"></div><div id="mouth"></div></div>
+  <div class="arm l"></div><div class="arm r"></div>
+  <div id="belly"></div>
+</div>
+<p id="say" aria-live="polite"></p>
+<p class="hint">Tap a card and it flies to the snowman’s mouth, or drag it there yourself.</p>
 
+<script>
+// "~" before a letter group marks a card with a breve mark above it.
+const rows=[["gn","ar","tch","or"],["wr","er","ue","oy","ou"],["ng","ea","igh","ur","ough"],["ir","oi","~oo","~g","~or"],["kn","ew","~c","ui","mb"],["au","aw","eigh","ow"],["dge","oo"]];
+const belly=document.getElementById('belly'),mouth=document.getElementById('mouth'),say=document.getElementById('say'),count=document.getElementById('count');
+const bubble=document.getElementById('bubble');let fed=0,total=0;
+
+rows.forEach(r=>{
+  const row=document.createElement('div');row.className='row';
+  r.forEach(t=>{
+    const br=t[0]==='~',text=br?t.slice(1):t;
+    const c=document.createElement('div');
+    c.className='card'+(br?' br':'');c.tabIndex=0;c.dataset.g=text;
+    c.innerHTML='<span>'+text+'</span>';
+    row.appendChild(c);total++;
+  });
+  belly.appendChild(row);
+});
+
+function speak(t){
+  say.textContent=t;
+  try{const u=new SpeechSynthesisUtterance(t);u.rate=.8;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}
+}
+function nearMouth(x,y){
+  const r=mouth.getBoundingClientRect(),pad=r.width*.5;
+  return x>r.left-pad&&x<r.right+pad&&y>r.top-pad&&y<r.bottom+pad;
+}
+function swallow(card,ghost){
+  if(!ghost){feed(card);return;}
+  const m=mouth.getBoundingClientRect(),g=ghost.getBoundingClientRect();
+  const dx=m.left+m.width/2-(g.left+g.width/2),dy=m.top+m.height/2-(g.top+g.height/2);
+  mouth.classList.add('hot');
+  ghost.style.transition='transform .35s ease-in,opacity .35s ease-in';
+  ghost.style.transform='translate('+dx+'px,'+dy+'px) scale(.1)';
+  ghost.style.opacity='0';
+  setTimeout(()=>{ghost.remove();feed(card);},350);
+}
+function feed(card){
+  mouth.classList.remove('hot');mouth.classList.remove('chomp');void mouth.offsetWidth;mouth.classList.add('chomp');
+  setTimeout(()=>mouth.classList.remove('chomp'),520);
+  if(!card.classList.contains('fed')){card.classList.add('fed');fed++;count.textContent=fed+' / '+total+' fed';}
+  const cl=card.cloneNode(true);cl.className='card'+(card.classList.contains('br')?' br':'');cl.removeAttribute('tabindex');bubble.replaceChildren(cl);bubble.classList.remove('pop');void bubble.offsetWidth;bubble.classList.add('pop','on');
+  speak(card.dataset.g);
+}
+
+belly.addEventListener('pointerdown',e=>{
+  const card=e.target.closest('.card');if(!card)return;
+  e.preventDefault();
+  const b=card.getBoundingClientRect(),ox=e.clientX-b.left,oy=e.clientY-b.top;
+  const ghost=card.cloneNode(true);ghost.classList.add('ghost');
+  ghost.style.width=b.width+'px';ghost.style.height=b.height+'px';
+  ghost.style.left=b.left+'px';ghost.style.top=b.top+'px';
+  document.body.appendChild(ghost);card.classList.add('lift');
+  let moved=false;
+  const move=ev=>{
+    if(Math.hypot(ev.clientX-e.clientX,ev.clientY-e.clientY)>6)moved=true;
+    ghost.style.left=(ev.clientX-ox)+'px';ghost.style.top=(ev.clientY-oy)+'px';
+    mouth.classList.toggle('hot',nearMouth(ev.clientX,ev.clientY));
+  };
+  const up=ev=>{
+    window.removeEventListener('pointermove',move);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',up);
+    card.classList.remove('lift');mouth.classList.remove('hot');
+    if(!moved){swallow(card,ghost);return;}
+    if(nearMouth(ev.clientX,ev.clientY))swallow(card,ghost);else ghost.remove();
+  };
+  window.addEventListener('pointermove',move);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',up);
+});
+// Keyboard: Enter or Space feeds the focused card.
+belly.addEventListener('keydown',e=>{
+  const card=e.target.closest('.card');
+  if(card&&(e.key==='Enter'||e.key===' ')){e.preventDefault();swallow(card,null);}
+});
+document.getElementById('reset').addEventListener('click',()=>{
+  belly.querySelectorAll('.card').forEach(c=>c.classList.remove('fed'));
+  fed=0;count.textContent='0 / '+total+' fed';say.textContent='';bubble.className='';bubble.textContent='';
+});
+count.textContent='0 / '+total+' fed';
+</script>
+</body>
+</html>
