@@ -136,36 +136,195 @@ button,label,#home{touch-action:manipulation}
 const $ = id => document.getElementById(id);
 const book = $('book'), left = $('left'), right = $('right'), num = $('num');
 
-// ---------- Sample pages (replace with your own images) ----------
-// Example: let pages = ['pages/1.jpg', 'pages/2.jpg', 'pages/3.jpg'].map(img);
-const img = src => `<img src="${src}" alt="">`;
-// Each pair is [word in the sentence, picture]. The picture is an emoji or an image file such as 'car.png'.
-const words = [
-  ['ឡាន','🚗'],['ឡានក្រុង','🚌'],['កង់','🚲'],['រថភ្លើង','🚆'],['ទូក','⛵'],
-  ['យន្តហោះ','✈️'],['ឡានទ្រុង','🚚'],['ឆ្កែ','🐕'],['ឆ្មា','🐈'],['ទា','🦆'],
-  ['a cow','🐄'],['a pig','🐖'],['a horse','🐎'],['a fish','🐟'],['a bird','🐦'],
-  ['a frog','🐸'],['a rabbit','🐇'],['a monkey','🐒'],['a lion','🦁'],['a tiger','🐅'],
-  ['an elephant','🐘'],['a giraffe','🦒'],['a zebra','🦓'],['a bee','🐝'],['a butterfly','🦋'],
-  ['an apple','🍎'],['a banana','🍌'],['an orange','🍊'],['a mango','🥭'],['an egg','🥚'],
-  ['a cake','🎂'],['a ball','⚽'],['a kite','🪁'],['a book','📕'],['a pencil','✏️'],
-  ['a chair','🪑'],['a house','🏠'],['a tree','🌳'],['a flower','🌸'],['a star','⭐']
+// ---------- How to edit your pages ----------
+// sentence('...')      a page of words. Put [ ] around the word that gets covered.
+// picture('🚗', 'car')  a picture page: an emoji or an image file, then its name.
+//                      Image file example: picture('images/car.png', 'car')
+// To add a page, copy a line. To remove a page, delete its line. Keep the comma at the end.
+// Keep sentence and picture in pairs so they stay side by side.
+// The "Page" numbers in the comments are only labels to help you find a page.
+const img = src => `<img src="${src}" alt="">`;   // used by "Open my pages"
+
+const cover = (title, pic, subtitle) =>
+  `<div class="cover"><h1>${title}</h1><span>${pic}</span><p>${subtitle}</p></div>`;
+const sentence = text =>
+  `<div class="sentence"><p>${text.replace(/\[(.*?)\]/g, '<span class="target">$1</span>')}</p></div>`;
+const picture = (pic, name = '') => `<div class="picture">${pic.includes('.')
+  ? `<div class="target photo"><img src="${pic}" alt="${name}"></div>`
+  : `<div class="target"><span role="img" aria-label="${name}">${pic}</span></div>`}</div>`;
+
+// ---------- Your pages ----------
+let pages = [
+  // Page 1: front cover
+  cover('ខ្ញុំ<br>អាច<br>មើលឃើញ', '🚗'),
+  // Page 2: empty
+  '',
+  // Page 3: inside cover
+  cover('ខ្ញុំ<br>អាច<br>មើលឃើញ', '🚗'),
+
+  // Page 4 and 5
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឡាន].'),
+  picture('🚗', 'ឡាន'),
+
+  // Page 6 and 7
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឡានក្រុង].'),
+  picture('🚌', 'ឡានក្រុង'),
+
+  // Page 8 and 9
+  sentence('ខ្ញុំ អាច មើលឃើញ [កង់].'),
+  picture('🚲', 'កង់'),
+
+  // Page 10 and 11
+  sentence('ខ្ញុំ អាច មើលឃើញ [រថភ្លើង].'),
+  picture('🚆', 'រថភ្លើង'),
+
+  // Page 12 and 13
+  sentence('ខ្ញុំ អាច មើលឃើញ [ទូក].'),
+  picture('⛵', 'ទូក'),
+
+  // Page 14 and 15
+  sentence('ខ្ញុំ អាច មើលឃើញ [យន្តហោះ].'),
+  picture('✈️', 'យន្តហោះ'),
+
+  // Page 16 and 17
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឡានទ្រុង].'),
+  picture('🚚', 'ឡានទ្រុង'),
+
+  // Page 18 and 19
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឆ្កែ].'),
+  picture('🐕', 'ឆ្កែ'),
+
+  // Page 20 and 21
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឆ្មា].'),
+  picture('🐈', 'ឆ្មា'),
+
+  // Page 22 and 23
+  sentence('ខ្ញុំ អាច មើលឃើញ [ទា].'),
+  picture('🦆', 'ទា'),
+
+  // Page 24 and 25
+  sentence('ខ្ញុំ អាច មើលឃើញ a [cow].'),
+  picture('🐄', 'cow'),
+
+  // Page 26 and 27
+  sentence('ខ្ញុំ អាច មើលឃើញ a [pig].'),
+  picture('🐖', 'pig'),
+
+  // Page 28 and 29
+  sentence('ខ្ញុំ អាច មើលឃើញ a [horse].'),
+  picture('🐎', 'horse'),
+
+  // Page 30 and 31
+  sentence('ខ្ញុំ អាច មើលឃើញ a [fish].'),
+  picture('🐟', 'fish'),
+
+  // Page 32 and 33
+  sentence('ខ្ញុំ អាច មើលឃើញ a [bird].'),
+  picture('🐦', 'bird'),
+
+  // Page 34 and 35
+  sentence('ខ្ញុំ អាច មើលឃើញ a [frog].'),
+  picture('🐸', 'frog'),
+
+  // Page 36 and 37
+  sentence('ខ្ញុំ អាច មើលឃើញ a [rabbit].'),
+  picture('🐇', 'rabbit'),
+
+  // Page 38 and 39
+  sentence('ខ្ញុំ អាច មើលឃើញ a [monkey].'),
+  picture('🐒', 'monkey'),
+
+  // Page 40 and 41
+  sentence('ខ្ញុំ អាច មើលឃើញ a [lion].'),
+  picture('🦁', 'lion'),
+
+  // Page 42 and 43
+  sentence('ខ្ញុំ អាច មើលឃើញ a [tiger].'),
+  picture('🐅', 'tiger'),
+
+  // Page 44 and 45
+  sentence('ខ្ញុំ អាច មើលឃើញ an [elephant].'),
+  picture('🐘', 'elephant'),
+
+  // Page 46 and 47
+  sentence('ខ្ញុំ អាច មើលឃើញ a [giraffe].'),
+  picture('🦒', 'giraffe'),
+
+  // Page 48 and 49
+  sentence('ខ្ញុំ អាច មើលឃើញ a [zebra].'),
+  picture('🦓', 'zebra'),
+
+  // Page 50 and 51
+  sentence('ខ្ញុំ អាច មើលឃើញ a [bee].'),
+  picture('🐝', 'bee'),
+
+  // Page 52 and 53
+  sentence('ខ្ញុំ អាច មើលឃើញ a [butterfly].'),
+  picture('🦋', 'butterfly'),
+
+  // Page 54 and 55
+  sentence('ខ្ញុំ អាច មើលឃើញ an [apple].'),
+  picture('🍎', 'apple'),
+
+  // Page 56 and 57
+  sentence('ខ្ញុំ អាច មើលឃើញ a [banana].'),
+  picture('🍌', 'banana'),
+
+  // Page 58 and 59
+  sentence('ខ្ញុំ អាច មើលឃើញ an [orange].'),
+  picture('🍊', 'orange'),
+
+  // Page 60 and 61
+  sentence('ខ្ញុំ អាច មើលឃើញ a [mango].'),
+  picture('🥭', 'mango'),
+
+  // Page 62 and 63
+  sentence('ខ្ញុំ អាច មើលឃើញ an [egg].'),
+  picture('🥚', 'egg'),
+
+  // Page 64 and 65
+  sentence('ខ្ញុំ អាច មើលឃើញ a [cake].'),
+  picture('🎂', 'cake'),
+
+  // Page 66 and 67
+  sentence('ខ្ញុំ អាច មើលឃើញ a [ball].'),
+  picture('⚽', 'ball'),
+
+  // Page 68 and 69
+  sentence('ខ្ញុំ អាច មើលឃើញ a [kite].'),
+  picture('🪁', 'kite'),
+
+  // Page 70 and 71
+  sentence('ខ្ញុំ អាច មើលឃើញ a [book].'),
+  picture('📕', 'book'),
+
+  // Page 72 and 73
+  sentence('ខ្ញុំ អាច មើលឃើញ a [pencil].'),
+  picture('✏️', 'pencil'),
+
+  // Page 74 and 75
+  sentence('ខ្ញុំ អាច មើលឃើញ a [chair].'),
+  picture('🪑', 'chair'),
+
+  // Page 76 and 77
+  sentence('ខ្ញុំ អាច មើលឃើញ a [house].'),
+  picture('🏠', 'house'),
+
+  // Page 78 and 79
+  sentence('ខ្ញុំ អាច មើលឃើញ a [tree].'),
+  picture('🌳', 'tree'),
+
+  // Page 80 and 81
+  sentence('ខ្ញុំ អាច មើលឃើញ a [flower].'),
+  picture('🌸', 'flower'),
+
+  // Page 82 and 83
+  sentence('ខ្ញុំ អាច មើលឃើញ a [star].'),
+  picture('⭐', 'star'),
+
+  // Page 84: last page
+  sentence('The End')
 ];
-
-const cover = `<div class="cover"><h1>I Can<br>See</h1><span>🚗</span><p>A reading book</p></div>`;
-const picture = (word, pic) => `<div class="picture">${pic.includes('.')
-  ? `<div class="target photo"><img src="${pic}" alt="${word}"></div>`
-  : `<div class="target"><span role="img" aria-label="${word}">${pic}</span></div>`}</div>`;
-const sentence = word => {
-  const [article, ...noun] = word.split(' ');
-  return `<div class="sentence"><p>ខ្ញុំ  អាច  មើលឃើញ ${article} <span class="target">${noun.join(' ')}</span>.</p></div>`;
-};
-
-// page 1 cover, page 2 empty, page 3 cover, then sentence + picture pairs, then the last page
-let pages = [cover, '', cover];
-for (const [word, pic] of words) {
-  pages.push(sentence(word), picture(word, pic));
-}
-pages.push(`<div class="sentence"><p>The End</p></div>`);
 
 // pos = spread number (two pages: 2s and 2s+1), or page number in one-page mode.
 let pos = 0, single = false, busy = false;
