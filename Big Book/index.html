@@ -136,8 +136,8 @@ const book = $('book'), left = $('left'), right = $('right'), num = $('num');
 const img = src => `<img src="${src}" alt="">`;
 // Each pair is [word in the sentence, picture]. The picture is an emoji or an image file such as 'car.png'.
 const words = [
-  ['a car','🚗'],['a bus','🚌'],['a bike','🚲'],['a train','🚆'],['a boat','⛵'],
-  ['a plane','✈️'],['a truck','🚚'],['a dog','🐕'],['a cat','🐈'],['a duck','🦆'],
+  ['ឡាន','🚗'],['ឡានក្រុង','🚌'],['កង់','🚲'],['រថភ្លើង','🚆'],['ទូក','⛵'],
+  ['យន្តហោះ','✈️'],['ឡានទ្រុង','🚚'],['ឆ្កែ','🐕'],['ឆ្មា','🐈'],['ទា','🦆'],
   ['a cow','🐄'],['a pig','🐖'],['a horse','🐎'],['a fish','🐟'],['a bird','🐦'],
   ['a frog','🐸'],['a rabbit','🐇'],['a monkey','🐒'],['a lion','🦁'],['a tiger','🐅'],
   ['an elephant','🐘'],['a giraffe','🦒'],['a zebra','🦓'],['a bee','🐝'],['a butterfly','🦋'],
@@ -152,7 +152,7 @@ const picture = (word, pic) => `<div class="picture">${pic.includes('.')
   : `<div class="target"><span role="img" aria-label="${word}">${pic}</span></div>`}</div>`;
 const sentence = word => {
   const [article, ...noun] = word.split(' ');
-  return `<div class="sentence"><p>I can see ${article} <span class="target">${noun.join(' ')}</span>.</p></div>`;
+  return `<div class="sentence"><p>ខ្ញុំ  អាច  មើលឃើញ ${article} <span class="target">${noun.join(' ')}</span>.</p></div>`;
 };
 
 // page 1 cover, page 2 empty, page 3 cover, then sentence + picture pairs, then the last page
