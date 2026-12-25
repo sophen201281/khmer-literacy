@@ -1,1126 +1,573 @@
 <!DOCTYPE html>
-<html lang="km">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>ខ្ញុំអាចមើលឃើញ</title>
-    <!-- Google Font: Khmer Battambang -->
-    <link href="https://fonts.googleapis.com/css2?family=Battambang:wght@100;300;400;700;900&display=swap" rel="stylesheet">
-    <style>
-        /* --- Reset & Global Book Styling --- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Flip Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Siemreap&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{height:100dvh}
+body{display:flex;flex-direction:column;font-family:Arial,Helvetica,'Siemreap',sans-serif;overflow:hidden;
+  background:linear-gradient(#2ea8f7,#bfe8ff 55%,#fff)}
+main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
 
-        html, body {
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background: #c9b6a2;
-            font-family: 'Battambang', 'Segoe UI', Roboto, system-ui, sans-serif;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: 8px;
-            touch-action: pan-y;
-            position: fixed;
-            top: 0; left: 0; right: 0; bottom: 0;
-        }
+/* Book: change 1010 / 660 to match the shape of your pages */
+.book{position:relative;width:min(96cqw,94cqh * 1010 / 660);aspect-ratio:1010/660;
+  perspective:2400px;touch-action:pan-y;user-select:none;cursor:pointer;
+  filter:drop-shadow(0 6px 10px rgba(0,60,120,.3))}
+.page,.leaf{position:absolute;top:0;width:50%;height:100%}
+.left{left:0}.right{left:50%}
+.page{background:#fff;overflow:hidden;container-type:inline-size}
+.page img{width:100%;height:100%;object-fit:contain;pointer-events:none}
+.page.none{visibility:hidden}
 
-        /* --- Home Button --- */
-        .home-btn {
-            position: fixed;
-            top: 16px;
-            left: 16px;
-            background: rgba(40, 55, 65, 0.9);
-            backdrop-filter: blur(8px);
-            color: #f0ebe0;
-            padding: 8px 20px;
-            border-radius: 40px;
-            font-size: clamp(0.9rem, 1.8vw, 1.1rem);
-            font-weight: 500;
-            border: 1.5px solid #b8a690;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-            z-index: 600;
-            cursor: pointer;
-            transition: all 0.25s ease;
-            text-decoration: none;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-            letter-spacing: 0.3px;
-            display: inline-flex;
-            align-items: center;
-            gap: 6px;
-        }
-        .home-btn:hover { background: rgba(60, 80, 95, 0.95); transform: scale(1.04); border-color: #d4c4b0; }
-        .home-btn:active { transform: scale(0.94); }
+/* shading near the spine */
+.page::after{content:"";position:absolute;top:0;bottom:0;width:9%;pointer-events:none}
+.left::after,.back::after{right:0;background:linear-gradient(to left,rgba(0,0,0,.25),transparent)}
+.right::after,.front::after{left:0;background:linear-gradient(to right,rgba(0,0,0,.25),transparent)}
 
-        /* --- Mode Selector --- */
-        .mode-select-wrap {
-            position: fixed;
-            bottom: 24px;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 400;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            background: rgba(40, 55, 65, 0.92);
-            backdrop-filter: blur(12px);
-            padding: 8px 20px;
-            border-radius: 50px;
-            border: 1.5px solid #b8a690;
-            box-shadow: 0 4px 24px rgba(0, 0, 0, 0.3);
-        }
-        .mode-select-wrap label {
-            color: #d4c4b0;
-            font-size: clamp(0.75rem, 1.6vw, 0.95rem);
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-            white-space: nowrap;
-        }
-        .mode-select-wrap select {
-            background: rgba(255, 255, 255, 0.08);
-            color: #f5e9da;
-            border: 1.5px solid #8ba0b0;
-            border-radius: 30px;
-            padding: 6px 18px 6px 16px;
-            font-size: clamp(0.85rem, 1.8vw, 1rem);
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-            cursor: pointer;
-            outline: none;
-            -webkit-appearance: none;
-            appearance: none;
-            background-image: linear-gradient(45deg, transparent 50%, #d4c4b0 50%),
-                              linear-gradient(135deg, #d4c4b0 50%, transparent 50%);
-            background-position: calc(100% - 16px) center, calc(100% - 11px) center;
-            background-size: 6px 6px, 6px 6px;
-            background-repeat: no-repeat;
-            padding-right: 34px;
-        }
-        .mode-select-wrap select:focus { border-color: #d4c4b0; }
-        .mode-select-wrap select option { background: #2b4a5c; color: #f5e9da; }
+/* the turning sheet */
+.leaf{transform-style:preserve-3d;z-index:5}
+.leaf .page{left:0;width:100%;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.leaf .back{transform:rotateY(180deg)}
 
-        /* --- Flipbook Container --- */
-        .flipbook-wrapper {
-            perspective: 2000px;
-            width: 100%;
-            max-width: 820px;
-            height: 52vh;
-            max-height: 52vh;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            position: relative;
-            margin: 0 auto;
-            padding: 6px 0;
-            flex-shrink: 0;
-        }
+/* sample pages */
+.cover{height:100%;background:#123c69;color:#fff;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;text-align:center;gap:5cqw}
+.cover{padding:6cqw}
+.cover h1{font:bold 11cqw/1.5 Arial,Helvetica,'Siemreap',sans-serif;white-space:nowrap}
+.cover span{font-size:30cqw;line-height:1}
+.cover p{font-size:5cqw}
+.text{height:100%;padding:12cqw;display:flex;flex-direction:column;justify-content:space-between;color:#223}
+.text h2{font:bold 9cqw Georgia,'Siemreap',serif}
+.text p{font-size:5cqw;line-height:1.6}
+.text small{font-size:4cqw;text-align:center}
 
-        .flipbook {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            transform-style: preserve-3d;
-            max-width: 820px;
-            max-height: 52vh;
-            aspect-ratio: 3 / 4;
-            min-height: 0;
-            transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1);
-        }
+.sentence,.picture{height:100%;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:10cqw;color:#223}
+.sentence p{font:bold 11cqw/1.5 Arial,Helvetica,'Siemreap',sans-serif}
+.sentence{padding:6cqw}
+.sentence p{white-space:nowrap}
+.picture span{font-size:55cqw;line-height:1}
 
-        /* --- Pages --- */
-        .page {
-            position: absolute;
-            width: 50%;
-            height: 100%;
-            top: 0;
-            backface-visibility: hidden;
-            -webkit-backface-visibility: hidden;
-            background: #fcf8f0;
-            box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.02);
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            padding: clamp(0.4rem, 2vh, 1.5rem) clamp(0.4rem, 1.5vw, 1.5rem);
-            text-align: center;
-            box-sizing: border-box;
-            border: 1px solid #e3d7c8;
-            pointer-events: none;
-            transform-style: preserve-3d;
-            transition: transform 0.7s cubic-bezier(0.23, 1, 0.32, 1), filter 0.3s ease;
-            will-change: transform;
-            background-image: radial-gradient(circle at 20% 30%, rgba(255, 245, 235, 0.25) 0%, transparent 70%);
-        }
+/* draggable covers */
+.target{position:relative;display:inline-block}
+.photo{width:100%;height:100%}
+.flap{position:absolute;inset:-1cqw -2cqw;z-index:2;border-radius:2cqw;cursor:grab;touch-action:none;
+  background:#ffc928 repeating-linear-gradient(45deg,transparent 0 3cqw,rgba(255,255,255,.35) 3cqw 6cqw);
+  border:.8cqw solid #d98e00;box-shadow:0 1cqw 2cqw rgba(0,0,0,.3)}
+.flap:active{cursor:grabbing}
+/* the initial consonant shown on a word cover */
+.flap{display:flex;align-items:center;justify-content:flex-start;padding-left:1.2cqw;color:#123c69;
+  text-shadow:0 0 1cqw #fff,0 0 1cqw #fff}
+.flap:focus-visible{outline:3px solid #123c69}
 
-        .page-left {
-            left: 0;
-            border-radius: 8px 0 0 8px;
-            border-right: 1px solid #d0c0ac;
-            transform-origin: right center;
-            background: #faf5eb;
-        }
+/* folding picture cover: hinged along its top edge */
+.foldable{transform-origin:top center}
+.foldable::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;
+  border-width:0 0 9cqw 9cqw;border-color:transparent transparent #fff3c4 transparent}
+.folding{transition:transform .6s ease-in-out}
+.flap.folded{background:#ffe79a}
+.folded::after{display:none}
 
-        .page-right {
-            left: 50%;
-            border-radius: 0 8px 8px 0;
-            border-left: 1px solid #d0c0ac;
-            transform-origin: left center;
-            background: #fcf8f0;
-        }
+/* bottom bar */
+select{height:40px;border:0;border-radius:4px;padding:0 8px;font-size:16px;max-width:100%;
+  font-family:Arial,Helvetica,'Siemreap',sans-serif}
+nav{background:#ff8040;display:flex;justify-content:center;align-items:center;gap:3vw;padding:12px}
+button{background:none;border:0;color:#fff;font-size:30px;width:44px;height:40px;cursor:pointer}
+button:disabled{opacity:.35;cursor:default}
+#num{width:96px;height:40px;border:0;text-align:center;font-size:19px}
+label,#home{color:#fff;cursor:pointer;font-size:14px;text-decoration:underline}
+label input{position:absolute;opacity:0;width:1px}
+button:focus-visible,#num:focus-visible,label:focus-within,#home:focus-visible{outline:3px solid #123c69}
+/* one page at a time on narrow, upright screens */
+.book.single{width:min(96cqw,96cqh * 505 / 660);aspect-ratio:505/660}
+.single>.left{display:none}
+.single>.right,.single>.leaf{left:0;width:100%}
 
-        /* --- Cover & Back Cover (full width, centered) --- */
-        .cover {
-            background: #2b4a5c;
-            color: #f5e9da;
-            border: 2px solid #1d3442;
-            width: 100% !important;
-            height: 100% !important;
-            left: 0 !important;
-            border-radius: 8px !important;
-            border-right: 2px solid #1d3442 !important;
-        }
-        .cover h1 {
-            font-size: clamp(1.6rem, 4vw, 3rem);
-            font-weight: 700;
-            letter-spacing: 1px;
-            text-shadow: 2px 2px 0 #14222b;
-            margin-bottom: 0.2rem;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-            line-height: 1.2;
-            padding: 0 0.3rem;
-        }
-        .cover .sub {
-            font-size: clamp(0.8rem, 1.8vw, 1.2rem);
-            opacity: 0.7;
-            border-top: 1px solid #8ba0b0;
-            padding-top: 0.3rem;
-            width: 70%;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-        }
+/* device safe areas (notches, home bar) */
+main{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+nav{flex-wrap:wrap;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+button,label,#home{touch-action:manipulation}
 
-        .back-cover {
-            background: #2b4a5c;
-            color: #f5e9da;
-            border: 2px solid #1d3442;
-            width: 100% !important;
-            height: 100% !important;
-            left: 0 !important;
-            border-radius: 8px !important;
-            border-left: 2px solid #1d3442 !important;
-        }
-        .back-cover .sub {
-            opacity: 0.5;
-            font-size: clamp(0.7rem, 1.5vw, 1rem);
-            margin-top: 0.3rem;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-        }
-
-        .page-title {
-            font-size: clamp(1.6rem, 4vw, 3rem);
-            font-weight: 700;
-            color: #1f3a47;
-            margin-bottom: 0.2rem;
-            line-height: 1.2;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-            padding: 0 0.3rem;
-        }
-
-        /* --- Interactive Elements --- */
-        .sentence-container {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: center;
-            align-items: center;
-            gap: 4px;
-            width: 100%;
-            padding: clamp(4px, 1vh, 10px);
-            position: relative;
-        }
-
-        .word-box {
-            font-size: clamp(1rem, 2.5vw, 1.8rem);
-            color: #1f2e3a;
-            font-weight: 400;
-            padding: clamp(2px, 0.5vh, 6px) clamp(4px, 1.2vw, 12px);
-            background: transparent;
-            border: none;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-        }
-
-        .interactive-box {
-            display: inline-flex;
-            position: relative;
-            pointer-events: auto;
-            z-index: 20;
-            padding: clamp(4px, 1vh, 12px) clamp(8px, 1.5vw, 20px);
-            background: #f0e6da;
-            border-radius: clamp(6px, 1vw, 12px);
-            box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.06);
-            min-width: clamp(60px, 12vw, 120px);
-            min-height: clamp(30px, 5vh, 60px);
-            align-items: center;
-            border: 2px solid #cfc2b2;
-            overflow: visible;
-        }
-
-        .interactive-content {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            min-height: clamp(28px, 4vh, 50px);
-        }
-
-        .hidden-word {
-            font-size: clamp(1.2rem, 3vw, 2.5rem);
-            font-weight: 500;
-            color: #1f3a47;
-            white-space: nowrap;
-            position: relative;
-            z-index: 1;
-            letter-spacing: 0.3px;
-            opacity: 0.3;
-            transition: opacity 0.4s ease;
-            padding: clamp(2px, 0.4vh, 6px) clamp(4px, 0.8vw, 12px);
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-        }
-        .hidden-word.revealed { opacity: 1; }
-
-        .word-cover {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #faf5eb;
-            border: 3px solid #d4c4b0;
-            border-radius: clamp(4px, 0.6vw, 8px);
-            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.12);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: clamp(1.4rem, 3.5vw, 2.8rem);
-            font-weight: 700;
-            color: #b84a4a;
-            cursor: grab;
-            touch-action: none;
-            z-index: 5;
-            transition: box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-            padding: clamp(2px, 0.6vh, 8px) clamp(4px, 1.2vw, 14px);
-            letter-spacing: 0.3px;
-            text-transform: uppercase;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-        }
-        .word-cover:hover { box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18); border-color: #bfae99; }
-        .word-cover:active { cursor: grabbing; }
-        .word-cover.dragging {
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            background: #fcfbf7;
-            border-color: #a8907a;
-            z-index: 10;
-            cursor: grabbing;
-        }
-
-        .emoji-container {
-            position: relative;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            pointer-events: auto;
-            z-index: 20;
-            padding: clamp(8px, 2vh, 20px);
-            min-width: clamp(60px, 15vw, 120px);
-            min-height: clamp(60px, 15vw, 120px);
-        }
-
-        .hidden-emoji {
-            width: clamp(8rem, 20vw, 12rem);
-            height: clamp(8rem, 20vw, 12rem);
-            object-fit: contain;
-            filter: drop-shadow(2px 6px 14px rgba(0, 0, 0, 0.15));
-            margin: 0.1rem 0;
-            opacity: 0.3;
-            transition: opacity 0.4s ease;
-            display: block;
-        }
-        .hidden-emoji.revealed { opacity: 1; }
-
-        .emoji-cover {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: #faf5eb;
-            border: 4px solid #d4c4b0;
-            border-radius: clamp(8px, 1.5vw, 16px);
-            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.15);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: clamp(2rem, 5vw, 4rem);
-            font-weight: 700;
-            color: #b84a4a;
-            cursor: grab;
-            touch-action: none;
-            z-index: 5;
-            transition: box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-            padding: clamp(2px, 0.6vh, 8px) clamp(4px, 1.2vw, 14px);
-            letter-spacing: 0.3px;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-            overflow: hidden;
-        }
-        .emoji-cover span {
-            font-size: clamp(2.2rem, 5vw, 4rem);
-            line-height: 1;
-            display: block;
-            text-align: center;
-            width: 100%;
-        }
-        .emoji-cover:hover { box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); border-color: #bfae99; }
-        .emoji-cover:active { cursor: grabbing; }
-        .emoji-cover.dragging {
-            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
-            background: #fcfbf7;
-            border-color: #a8907a;
-            z-index: 10;
-            cursor: grabbing;
-        }
-
-        .empty-page {
-            background: #f4ede3;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #b8aa98;
-            font-style: italic;
-            letter-spacing: 2px;
-            font-size: clamp(0.7rem, 1.5vw, 1.2rem);
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-        }
-
-        /* --- Touch Zones --- */
-        .touch-zones-container {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            z-index: 5;
-            pointer-events: none;
-        }
-        .touch-zone {
-            position: absolute;
-            top: 0;
-            height: 100%;
-            width: 50%;
-            pointer-events: auto;
-            cursor: pointer;
-        }
-        .touch-left { left: 0; }
-        .touch-right { right: 0; }
-
-        .page-indicator {
-            position: fixed;
-            top: 12px;
-            right: 16px;
-            background: rgba(40, 55, 65, 0.85);
-            backdrop-filter: blur(10px);
-            color: #f0ebe0;
-            padding: 4px 16px;
-            border-radius: 50px;
-            font-size: clamp(0.6rem, 1.2vw, 0.8rem);
-            font-weight: 500;
-            letter-spacing: 0.3px;
-            border: 1.5px solid #b8a690;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
-            z-index: 300;
-            pointer-events: none;
-            font-family: 'Battambang', 'Segoe UI', system-ui, sans-serif;
-        }
-
-        /* --- Book Shadow & Spine --- */
-        .flipbook-wrapper::after {
-            content: '';
-            position: absolute;
-            bottom: -8px;
-            left: 5%;
-            width: 90%;
-            height: 14px;
-            background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.12) 0%, transparent 70%);
-            border-radius: 50%;
-            filter: blur(8px);
-            z-index: -1;
-        }
-        .flipbook::before {
-            content: '';
-            position: absolute;
-            left: 50%;
-            top: 0;
-            width: 3px;
-            height: 100%;
-            background: linear-gradient(to right, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0) 70%, rgba(0, 0, 0, 0.15) 100%);
-            z-index: 200;
-            pointer-events: none;
-            transform: translateX(-50%);
-        }
-        .flipbook.cover-only::before { display: none; }
-        .flipbook.back-only::before { display: none; }
-
-        /* --- Single-page centering for cover/back --- */
-        .flipbook.cover-only { transform: none; }
-        .flipbook.back-only { transform: none; }
-        .flipbook.cover-only .touch-zones-container { transform: none; }
-        .flipbook.back-only .touch-zones-container { transform: none; }
-
-        /* --- Flip Animations --- */
-        @keyframes flipLeaveForward {
-            0%   { transform: rotateY(0deg) scaleX(1); filter: brightness(1) drop-shadow(0 0 6px rgba(0,0,0,0.02)); }
-            50%  { transform: rotateY(-92deg) scaleX(0.93); filter: brightness(0.75) drop-shadow(-14px 0 22px rgba(0,0,0,0.28)); }
-            100% { transform: rotateY(-180deg) scaleX(1); filter: brightness(0.92) drop-shadow(-2px 0 6px rgba(0,0,0,0.06)); }
-        }
-        @keyframes flipEnterForward {
-            0%   { transform: rotateY(180deg) scaleX(1); filter: brightness(0.96) drop-shadow(2px 0 8px rgba(0,0,0,0.04)); }
-            50%  { transform: rotateY(88deg) scaleX(0.93); filter: brightness(0.75) drop-shadow(14px 0 22px rgba(0,0,0,0.28)); }
-            100% { transform: rotateY(0deg) scaleX(1); filter: brightness(1) drop-shadow(0 0 6px rgba(0,0,0,0.02)); }
-        }
-        @keyframes flipLeaveBackward {
-            0%   { transform: rotateY(0deg) scaleX(1); filter: brightness(1) drop-shadow(0 0 6px rgba(0,0,0,0.02)); }
-            50%  { transform: rotateY(88deg) scaleX(0.93); filter: brightness(0.75) drop-shadow(14px 0 22px rgba(0,0,0,0.28)); }
-            100% { transform: rotateY(180deg) scaleX(1); filter: brightness(0.96) drop-shadow(2px 0 8px rgba(0,0,0,0.04)); }
-        }
-        @keyframes flipEnterBackward {
-            0%   { transform: rotateY(-180deg) scaleX(1); filter: brightness(0.92) drop-shadow(-2px 0 6px rgba(0,0,0,0.06)); }
-            50%  { transform: rotateY(-92deg) scaleX(0.93); filter: brightness(0.75) drop-shadow(-14px 0 22px rgba(0,0,0,0.28)); }
-            100% { transform: rotateY(0deg) scaleX(1); filter: brightness(1) drop-shadow(0 0 6px rgba(0,0,0,0.02)); }
-        }
-
-        /* --- Responsive --- */
-        @media (max-height: 700px) { .flipbook-wrapper { height: 46vh; max-height: 46vh; } .flipbook { max-height: 46vh; } }
-        @media (max-height: 600px) { .flipbook-wrapper { height: 42vh; max-height: 42vh; } .flipbook { max-height: 42vh; aspect-ratio: 4/3; } }
-        @media (max-height: 500px) { .flipbook-wrapper { height: 38vh; max-height: 38vh; } .flipbook { max-height: 38vh; aspect-ratio: 4/3; } }
-        @media (max-width: 420px) { body { padding: 4px; } .flipbook-wrapper { padding: 4px 0; } }
-
-        @media (min-width: 600px) and (max-width: 1023px) {
-            .flipbook-wrapper { max-width: 900px; height: 62vh; max-height: 62vh; perspective: 2400px; }
-            .flipbook { max-width: 900px; max-height: 62vh; }
-        }
-
-        @media (min-width: 1024px) {
-            .flipbook-wrapper { max-width: 1000px; height: 80vh; max-height: 80vh; perspective: 3000px; }
-            .flipbook { max-width: 1000px; max-height: 80vh; }
-            .home-btn, .page-indicator { font-size: 1.05rem; }
-        }
-
-        @media (min-width: 1024px) and (max-height: 750px) {
-            .flipbook-wrapper { height: 72vh; max-height: 72vh; }
-            .flipbook { max-height: 72vh; }
-        }
-
-        @media (orientation: landscape) {
-            .flipbook-wrapper { height: 76vh; max-height: 76vh; }
-            .flipbook { aspect-ratio: 4/3; max-height: 76vh; }
-            .hidden-word { font-size: clamp(2rem, 4vw, 3.5rem) !important; }
-            .word-cover { font-size: clamp(2.2rem, 4.5vw, 4rem) !important; }
-            .hidden-emoji { width: clamp(6rem, 16vw, 11rem) !important; height: clamp(6rem, 16vw, 11rem) !important; }
-            .emoji-cover span { font-size: clamp(3rem, 8vw, 5.5rem) !important; }
-            .word-box { font-size: clamp(1.4rem, 3vw, 2.4rem) !important; }
-            .page-title { font-size: clamp(2rem, 4.5vw, 3.5rem) !important; }
-            .cover h1 { font-size: clamp(2rem, 4.5vw, 3.5rem) !important; }
-            .interactive-box { min-height: 45px !important; min-width: 85px !important; padding: 6px 14px !important; }
-            .emoji-container { min-width: 85px !important; min-height: 85px !important; padding: 8px !important; }
-            .mode-select-wrap { bottom: 20px; }
-        }
-
-        @media (orientation: landscape) and (min-width: 1024px) {
-            .flipbook-wrapper { height: 86vh; max-height: 86vh; max-width: 1100px; }
-            .flipbook { max-height: 86vh; max-width: 1100px; }
-        }
-
-        @media (orientation: landscape) and (max-height: 450px) {
-            .flipbook-wrapper { height: 70vh; max-height: 70vh; }
-            .flipbook { max-height: 70vh; }
-            .interactive-box { min-height: 30px !important; min-width: 55px !important; padding: 4px 10px !important; }
-            .emoji-container { min-width: 55px !important; min-height: 55px !important; padding: 5px !important; }
-            .hidden-emoji { width: clamp(4rem, 12vw, 7rem) !important; height: clamp(4rem, 12vw, 7rem) !important; }
-            .emoji-cover span { font-size: clamp(2rem, 5vw, 3.5rem) !important; }
-            .word-box { font-size: clamp(1rem, 2.5vw, 1.8rem) !important; }
-            .hidden-word { font-size: clamp(1.4rem, 3.5vw, 2.8rem) !important; }
-            .word-cover { font-size: clamp(1.6rem, 4vw, 3rem) !important; }
-            .cover h1 { font-size: clamp(1.4rem, 3.5vw, 2.5rem) !important; }
-            .page-title { font-size: clamp(1.4rem, 3.5vw, 2.5rem) !important; }
-            .mode-select-wrap { bottom: 16px; }
-        }
-    </style>
+/* phones */
+@media(max-width:520px){
+  nav{gap:4px 10px}
+  label{flex-basis:100%;text-align:center;padding:6px}
+}
+/* phones turned sideways */
+@media(max-height:500px){
+  nav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom));gap:4px 14px}
+  button,#num,select{height:34px}
+  label{flex-basis:auto;padding:0}
+}
+/* large screens */
+@media(min-width:1600px) and (min-height:900px){
+  nav{padding:20px;gap:48px}
+  button{font-size:40px;width:60px;height:52px}
+  #num{width:130px;height:52px;font-size:26px}
+  label,#home{font-size:20px}
+}
+</style>
 </head>
 <body>
-    <!-- Home -->
-    <a href="../index.html" class="home-btn">🏠 ទំព័រដើម</a>
 
-    <!-- Mode Selector -->
-    <div class="mode-select-wrap">
-        <label for="modeSelect">សឿវភៅ</label>
-        <select id="modeSelect">
-            <option value="word-cover">📝 បិទបាំងពាក្យ</option>
-            <option value="image-cover">🖼️ បិទបាំងរូប</option>
-            <option value="normal" selected>👁️ ធម្មតា</option>
-        </select>
-    </div>
+<main>
+  <div class="book" id="book">
+    <div class="page left" id="left"></div>
+    <div class="page right" id="right"></div>
+  </div>
+</main>
 
-    <div class="page-indicator" id="pageIndicator">គម្របខាងមុខ</div>
+<nav>
+  <button id="first" aria-label="First page">⇤</button>
+  <button id="prev" aria-label="Previous page">←</button>
+  <input id="num" aria-label="Page number">
+  <button id="next" aria-label="Next page">→</button>
+  <button id="last" aria-label="Last page">⇥</button>
+  <select id="mode" aria-label="Book type">
+    <option value="normal">សៀវភៅធម្មតា</option>
+    <option value="word">បិទពាក្យ</option>
+    <option value="picture">បិទរូបភាព</option>
+  </select>
+  <a id="home" href="../index.html">🏠 Home</a>
+  <label>Open my pages<input type="file" id="files" accept="image/*" multiple></label>
+</nav>
 
-    <!-- The Book -->
-    <div class="flipbook-wrapper" id="wrapper">
-        <div class="flipbook" id="flipbook">
+<script>
+const $ = id => document.getElementById(id);
+const book = $('book'), left = $('left'), right = $('right'), num = $('num');
 
-            <!-- SPREAD 0: FRONT COVER (full width) -->
-            <div class="page cover" data-page="0">
-                <h1 id="coverTitle">📖 ខ្ញុំអាចមើលឃើញ</h1>
-                <div class="sub" id="coverSub">✦ ✦</div>
-            </div>
+// ---------- How to edit your pages ----------
+// sentence('...')      a page of words. Put [ ] around the word that gets covered.
+// picture('🚗', 'car')  a picture page: an emoji or an image file, then its name.
+//                      Image file example: picture('images/car.png', 'car')
+// To add a page, copy a line. To remove a page, delete its line. Keep the comma at the end.
+// Keep sentence and picture in pairs so they stay side by side.
+// The "Page" numbers in the comments are only labels to help you find a page.
+const img = src => `<img src="${src}" alt="">`;   // used by "Open my pages"
 
-            <!-- SPREAD 1: Empty (left) + Title page (right) -->
-            <div class="page page-left empty-page" data-page="1"><span style="opacity:0.2;">·</span></div>
-            <div class="page page-right" data-page="2">
-                <div class="page-title" id="titlePage">ខ្ញុំ អាច មើល ឃើញ</div>
-                <div style="font-size:clamp(1.8rem, 4.5vw, 3rem); margin-top:0.1rem;" id="titleEmoji">👁️</div>
-            </div>
+const cover = (title, pic, subtitle = '') =>
+  `<div class="cover"><h1>${title}</h1><span>${pic}</span><p>${subtitle}</p></div>`;
+const sentence = text =>
+  `<div class="sentence"><p>${text.replace(/\[(.*?)\]/g, '<span class="target">$1</span>')}</p></div>`;
+const picture = (pic, name = '') => `<div class="picture">${pic.includes('.')
+  ? `<div class="target photo"><img src="${pic}" alt="${name}"></div>`
+  : `<div class="target"><span role="img" aria-label="${name}">${pic}</span></div>`}</div>`;
 
-            <!-- SPREAD 2: FLOWER (left: sentence, right: emoji) -->
-            <div class="page page-left" data-page="3">
-                <div class="sentence-container">
-                    <span class="word-box pattern-word" data-pattern="1">ខ្ញុំ</span>
-                    <span class="word-box pattern-word" data-pattern="2">អាច</span>
-                    <span class="word-box pattern-word" data-pattern="3">មើល</span>
-                    <span class="word-box pattern-word" data-pattern="4">ឃើញ</span>
-                    <div class="interactive-box" id="Box1">
-                        <div class="interactive-content">
-                            <span class="hidden-word" id="Text1">កា</span>
-                            <div class="word-cover" id="Cover1">ក</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="page page-right" data-page="4">
-                <div class="emoji-container" id="EmojiContainer1">
-                    <img class="hidden-emoji" id="Emoji1" src="Image/កា.svg" alt="កា">
-                    <div class="emoji-cover" id="EmojiCover1"><span></span></div>
-                </div>
-            </div>
+// ---------- Your pages ----------
+let pages = [
+  // Page 1: front cover
+  cover('ខ្ញុំ ទៅ​ ផ្សារ ដោយសារ', '🚗'),
+  // Page 2: empty
+  '',
+  // Page 3: inside cover
+  cover('ខ្ញុំ ទៅ ផ្សារ ដោយសារ', '🚗'),
 
-            <!-- SPREAD 3: DOG (left: sentence, right: emoji) -->
-            <div class="page page-left" data-page="5">
-                <div class="sentence-container">
-                    <span class="word-box pattern-word" data-pattern="1">ខ្ញុំ</span>
-                    <span class="word-box pattern-word" data-pattern="2">អាច</span>
-                    <span class="word-box pattern-word" data-pattern="3">មើល</span>
-                    <span class="word-box pattern-word" data-pattern="4">ឃើញ</span>
-                    <div class="interactive-box" id="Box2">
-                        <div class="interactive-content">
-                            <span class="hidden-word" id="Text2">ខោ</span>
-                            <div class="word-cover" id="Cover2">ខ</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="page page-right" data-page="6">
-                <div class="emoji-container" id="EmojiContainer2">
-                    <img class="hidden-emoji" id="Emoji2" src="Image/ខោ.svg" alt="ខោ">
-                    <div class="emoji-cover" id="EmojiCover2"><span></span></div>
-                </div>
-            </div>
+  // Page 4 and 5
+  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ឡាន].'),
+  picture('🚗', 'ឡាន'),
 
-            <!-- SPREAD 4: CAT (left: sentence, right: emoji) -->
-            <div class="page page-left" data-page="7">
-                <div class="sentence-container">
-                    <span class="word-box pattern-word" data-pattern="1">ខ្ញុំ</span>
-                    <span class="word-box pattern-word" data-pattern="2">អាច</span>
-                    <span class="word-box pattern-word" data-pattern="3">មើល</span>
-                    <span class="word-box pattern-word" data-pattern="4">ឃើញ</span>
-                    <div class="interactive-box" id="Box3">
-                        <div class="interactive-content">
-                            <span class="hidden-word" id="Text3">សោរ</span>
-                            <div class="word-cover" id="Cover3">ស</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="page page-right" data-page="8">
-                <div class="emoji-container" id="EmojiContainer3">
-                    <img class="hidden-emoji" id="Emoji3" src="Image/សោរ.svg" alt="សោរ">
-                    <div class="emoji-cover" id="EmojiCover3"><span></span></div>
-                </div>
-            </div>
+  // Page 6 and 7
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ឡានក្រុង].'),
+  picture('🚌', 'ឡានក្រុង'),
 
-            <!-- SPREAD 5: CAR (left: sentence, right: emoji) -->
-            <div class="page page-left" data-page="9">
-                <div class="sentence-container">
-                    <span class="word-box pattern-word" data-pattern="1">ខ្ញុំ</span>
-                    <span class="word-box pattern-word" data-pattern="2">អាច</span>
-                    <span class="word-box pattern-word" data-pattern="3">មើល</span>
-                    <span class="word-box pattern-word" data-pattern="4">ឃើញ</span>
-                    <div class="interactive-box" id="Box4">
-                        <div class="interactive-content">
-                            <span class="hidden-word" id="Text4">ចេក</span>
-                            <div class="word-cover" id="Cover4">ច</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="page page-right" data-page="10">
-                <div class="emoji-container" id="EmojiContainer4">
-                    <img class="hidden-emoji" id="Emoji4" src="Image/ចេក.svg" alt="ចេក">
-                    <div class="emoji-cover" id="EmojiCover4"><span></span></div>
-                </div>
-            </div>
+  // Page 8 and 9
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [កង់].'),
+  picture('🚲', 'កង់'),
 
-            <!-- SPREAD 6: TREE (left: sentence, right: emoji) -->
-            <div class="page page-left" data-page="11">
-                <div class="sentence-container">
-                    <span class="word-box pattern-word" data-pattern="1">ខ្ញុំ</span>
-                    <span class="word-box pattern-word" data-pattern="2">អាច</span>
-                    <span class="word-box pattern-word" data-pattern="3">មើល</span>
-                    <span class="word-box pattern-word" data-pattern="4">ឃើញ</span>
-                    <div class="interactive-box" id="Box5">
-                        <div class="interactive-content">
-                            <span class="hidden-word" id="Text5">នំ</span>
-                            <div class="word-cover" id="Cover5">ន</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="page page-right" data-page="12">
-                <div class="emoji-container" id="EmojiContainer5">
-                    <img class="hidden-emoji" id="Emoji5" src="Image/នំ.svg" alt="នំ">
-                    <div class="emoji-cover" id="EmojiCover5"><span></span></div>
-                </div>
-            </div>
+  // Page 10 and 11
+  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ [រថភ្លើង].'),
+  picture('🚆', 'រថភ្លើង'),
 
-            <!-- SPREAD 7: SUN (left: sentence, right: emoji) -->
-            <div class="page page-left" data-page="13">
-                <div class="sentence-container">
-                    <span class="word-box pattern-word" data-pattern="1">ខ្ញុំ</span>
-                    <span class="word-box pattern-word" data-pattern="2">អាច</span>
-                    <span class="word-box pattern-word" data-pattern="3">មើល</span>
-                    <span class="word-box pattern-word" data-pattern="4">ឃើញ</span>
-                    <div class="interactive-box" id="Box6">
-                        <div class="interactive-content">
-                            <span class="hidden-word" id="Text6">សេះ</span>
-                            <div class="word-cover" id="Cover6">ស</div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="page page-right" data-page="14">
-                <div class="emoji-container" id="EmojiContainer6">
-                    <img class="hidden-emoji" id="Emoji6" src="Image/សេះ.svg" alt="សេះ">
-                    <div class="emoji-cover" id="EmojiCover6"><span></span></div>
-                </div>
-            </div>
+  // Page 12 and 13
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ទូក].'),
+  picture('⛵', 'ទូក'),
 
-            <!-- SPREAD 8: BACK COVER (full width) -->
-            <div class="page back-cover" data-page="15">
-                <div style="font-size: clamp(2.2rem, 5.5vw, 3.8rem); margin-bottom: 0.1rem;" id="backEmoji">📚</div>
-                <div id="backText" style="font-size: clamp(1.2rem, 2.5vw, 2rem);">ចប់</div>
-                <div class="sub" id="backSub">✦ អរគុណ ✦</div>
-            </div>
+  // Page 14 and 15
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [យន្តហោះ].'),
+  picture('✈️', 'យន្តហោះ'),
 
-            <!-- Touch Zones -->
-            <div class="touch-zones-container">
-                <div class="touch-zone touch-left" id="touchLeft"></div>
-                <div class="touch-zone touch-right" id="touchRight"></div>
-            </div>
+  // Page 16 and 17
+  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ឡានទ្រុង].'),
+  picture('🚚', 'ឡានទ្រុង'),
 
-        </div>
-    </div>
+  // Page 18 and 19
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ឆ្កែ].'),
+  picture('🐕', 'ឆ្កែ'),
 
-    <script>
-        (function() {
-            // ============================================================
-            //  MODE SELECTION
-            // ============================================================
-            const modeSelect = document.getElementById('modeSelect');
-            const wordCovers = document.querySelectorAll('.word-cover');
-            const emojiCovers = document.querySelectorAll('.emoji-cover');
-            const hiddenWords = document.querySelectorAll('.hidden-word');
-            const hiddenEmojis = document.querySelectorAll('.hidden-emoji');
+  // Page 20 and 21
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ឆ្មា].'),
+  picture('🐈', 'ឆ្មា'),
 
-            function setMode(mode) {
-                wordCovers.forEach(cover => cover.style.display = 'none');
-                emojiCovers.forEach(cover => cover.style.display = 'none');
-                hiddenWords.forEach(word => word.style.opacity = '1');
-                hiddenEmojis.forEach(emoji => emoji.style.opacity = '1');
+  // Page 22 and 23
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ទា].'),
+  picture('🦆', 'ទា'),
 
-                if (mode === 'word-cover') {
-                    wordCovers.forEach(cover => cover.style.display = 'flex');
-                    hiddenWords.forEach(word => word.style.opacity = '0.3');
-                } else if (mode === 'image-cover') {
-                    emojiCovers.forEach(cover => cover.style.display = 'flex');
-                    hiddenEmojis.forEach(emoji => emoji.style.opacity = '0.3');
-                }
-            }
+  // Page 24 and 25
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [គោ].'),
+  picture('🐄', 'cow'),
 
-            modeSelect.addEventListener('change', function() { setMode(this.value); });
-            setMode(modeSelect.value);
+  // Page 26 and 27
+  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ជ្រូក].'),
+  picture('🐖', 'pig'),
 
-            // ============================================================
-            //  FLIPBOOK CORE
-            // ============================================================
-            const pageIndicator = document.getElementById('pageIndicator');
-            const wrapper = document.getElementById('wrapper');
-            const pages = document.querySelectorAll('.page');
-            const touchLeft = document.getElementById('touchLeft');
-            const touchRight = document.getElementById('touchRight');
-            const flipbookEl = document.getElementById('flipbook');
+  // Page 28 and 29
+  sentence('ខ្ខ្ញុំ ទៅ ផ្សារ ដោយសារ [សេះ].'),
+  picture('🐎', 'horse'),
 
-            // Pages: 0=cover, 1-2=title spread (empty+title), 3-4=flower, 5-6=dog, 7-8=cat, 9-10=car, 11-12=tree, 13-14=sun, 15=back
-            // Spread n (n=1..7) contains pages (2n-1, 2n): spread1={1,2}, spread2={3,4}, spread3={5,6}, spread4={7,8}, spread5={9,10}, spread6={11,12}, spread7={13,14}
-            const TOTAL_PAGES = 16;
-            const SPREADS = 9; // 0:cover, 1:title, 2:flower, 3:dog, 4:cat, 5:car, 6:tree, 7:sun, 8:back
-            let currentSpread = 0;
-            let isFlipping = false;
+  // Page 30 and 31
+  sentence('ខ្ញុំ អាច មើលឃើញ  [ត្រី].'),
+  picture('🐟', 'fish'),
 
-            const spreadLabels = [
-                'គម្របខាងមុខ', 'ទំព័រចំណងជើង', 'កា', 'ខោ',
-                'សោរ', 'ចេក', 'នំ', 'សេះ', 'គម្របខាងក្រោយ'
-            ];
+  // Page 32 and 33
+  sentence('ខ្ញុំ អាច មើលឃើញ  [bird].'),
+  picture('🐦', 'bird'),
 
-            // ============================================================
-            //  DRAG SYSTEM
-            // ============================================================
-            const dragInstances = [];
+  // Page 34 and 35
+  sentence('ខ្ញុំ អាច មើលឃើញ  [frog].'),
+  picture('🐸', 'frog'),
 
-            function createDragInstance(coverId, textId, containerId, isEmoji = false) {
-                const cover = document.getElementById(coverId);
-                const text = document.getElementById(textId);
-                const container = document.getElementById(containerId);
-                if (!cover || !text || !container) return null;
+  // Page 36 and 37
+  sentence('ខ្ញុំ អាច មើលឃើញ  [rabbit].'),
+  picture('🐇', 'rabbit'),
 
-                let isDragging = false;
-                let dragStartX = 0, dragStartY = 0;
-                let currentX = 0, currentY = 0;
-                let elementStartX = 0, elementStartY = 0;
-                let isRevealed = false;
-                const SNAP_THRESHOLD = 35;
-                const REVEAL_THRESHOLD = 60;
+  // Page 38 and 39
+  sentence('ខ្ញុំ អាច មើលឃើញ  [monkey].'),
+  picture('🐒', 'monkey'),
 
-                function setPosition(x, y, animate = false) {
-                    currentX = x; currentY = y;
-                    if (animate) cover.style.transition = 'transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1)';
-                    else cover.style.transition = 'none';
-                    cover.style.transform = `translate(${x}px, ${y}px)`;
-                    const distance = Math.sqrt(x * x + y * y);
-                    if (distance > REVEAL_THRESHOLD && !isRevealed) {
-                        isRevealed = true;
-                        text.style.opacity = '1';
-                    } else if (distance <= REVEAL_THRESHOLD && isRevealed) {
-                        isRevealed = false;
-                        const currentMode = modeSelect.value;
-                        if (currentMode === 'word-cover' && !isEmoji) text.style.opacity = '0.3';
-                        else if (currentMode === 'image-cover' && isEmoji) text.style.opacity = '0.3';
-                        else text.style.opacity = '1';
-                    }
-                }
+  // Page 40 and 41
+  sentence('ខ្ញុំ អាច មើលឃើញ  [lion].'),
+  picture('🦁', 'lion'),
 
-                function snapToOrigin() {
-                    setPosition(0, 0, true);
-                    setTimeout(() => { cover.style.transition = ''; }, 500);
-                }
+  // Page 42 and 43
+  sentence('ខ្ញុំ អាច មើលឃើញ  [tiger].'),
+  picture('🐅', 'tiger'),
 
-                function onDragStart(e) {
-                    if (isFlipping) return;
-                    const touch = e.touches ? e.touches[0] : e;
-                    isDragging = true;
-                    dragStartX = touch.clientX;
-                    dragStartY = touch.clientY;
-                    elementStartX = currentX;
-                    elementStartY = currentY;
-                    cover.classList.add('dragging');
-                    cover.style.transition = 'none';
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
+  // Page 44 and 45
+  sentence('ខ្ញុំ អាច មើលឃើញ  [elephant].'),
+  picture('🐘', 'elephant'),
 
-                function onDragMove(e) {
-                    if (!isDragging) return;
-                    const touch = e.touches ? e.touches[0] : e;
-                    const deltaX = touch.clientX - dragStartX;
-                    const deltaY = touch.clientY - dragStartY;
-                    let newX = Math.max(-200, Math.min(200, elementStartX + deltaX));
-                    let newY = Math.max(-200, Math.min(200, elementStartY + deltaY));
-                    setPosition(newX, newY, false);
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
+  // Page 46 and 47
+  sentence('ខ្ញុំ អាច មើលឃើញ a [giraffe].'),
+  picture('🦒', 'giraffe'),
 
-                function onDragEnd(e) {
-                    if (!isDragging) return;
-                    isDragging = false;
-                    cover.classList.remove('dragging');
-                    const distance = Math.sqrt(currentX * currentX + currentY * currentY);
-                    if (distance < SNAP_THRESHOLD) snapToOrigin();
-                    else cover.style.transition = '';
-                    e.preventDefault();
-                    e.stopPropagation();
-                }
+  // Page 48 and 49
+  sentence('ខ្ញុំ អាច មើលឃើញ  [zebra].'),
+  picture('🦓', 'zebra'),
 
-                cover.addEventListener('mousedown', onDragStart);
-                document.addEventListener('mousemove', onDragMove);
-                document.addEventListener('mouseup', onDragEnd);
-                cover.addEventListener('touchstart', onDragStart, { passive: false });
-                document.addEventListener('touchmove', onDragMove, { passive: false });
-                document.addEventListener('touchend', onDragEnd, { passive: false });
-                cover.addEventListener('click', e => e.stopPropagation());
+  // Page 50 and 51
+  sentence('ខ្ញុំ អាច មើលឃើញ  [bee].'),
+  picture('🐝', 'bee'),
 
-                return { setPosition, snapToOrigin, reset: () => setPosition(0, 0, false) };
-            }
+  // Page 52 and 53
+  sentence('ខ្ញុំ អាច មើលឃើញ  [butterfly].'),
+  picture('🦋', 'butterfly'),
 
-            // Word covers
-            const wordConfigs = [
-                { cover: 'Cover1', text: 'Text1', box: 'Box1' },
-                { cover: 'Cover2', text: 'Text2', box: 'Box2' },
-                { cover: 'Cover3', text: 'Text3', box: 'Box3' },
-                { cover: 'Cover4', text: 'Text4', box: 'Box4' },
-                { cover: 'Cover5', text: 'Text5', box: 'Box5' },
-                { cover: 'Cover6', text: 'Text6', box: 'Box6' }
-            ];
-            wordConfigs.forEach(cfg => {
-                const inst = createDragInstance(cfg.cover, cfg.text, cfg.box, false);
-                if (inst) { dragInstances.push(inst); inst.reset(); }
-            });
+  // Page 54 and 55
+  sentence('ខ្ញុំ អាច មើលឃើញ  [apple].'),
+  picture('🍎', 'apple'),
 
-            // Emoji covers
-            const emojiConfigs = [
-                { cover: 'EmojiCover1', text: 'Emoji1', container: 'EmojiContainer1' },
-                { cover: 'EmojiCover2', text: 'Emoji2', container: 'EmojiContainer2' },
-                { cover: 'EmojiCover3', text: 'Emoji3', container: 'EmojiContainer3' },
-                { cover: 'EmojiCover4', text: 'Emoji4', container: 'EmojiContainer4' },
-                { cover: 'EmojiCover5', text: 'Emoji5', container: 'EmojiContainer5' },
-                { cover: 'EmojiCover6', text: 'Emoji6', container: 'EmojiContainer6' }
-            ];
-            emojiConfigs.forEach(cfg => {
-                const inst = createDragInstance(cfg.cover, cfg.text, cfg.container, true);
-                if (inst) { dragInstances.push(inst); inst.reset(); }
-            });
+  // Page 56 and 57
+  sentence('ខ្ញុំ អាច មើលឃើញ  [banana].'),
+  picture('🍌', 'banana'),
 
-            // ============================================================
-            //  PAGE TURNING
-            // ============================================================
-            const FLIP_MS = 700;
+  // Page 58 and 59
+  sentence('ខ្ញុំ អាច មើលឃើញ  [orange].'),
+  picture('🍊', 'orange'),
 
-            // Correct page-to-spread mapping:
-            //   page 0            -> spread 0 (front cover)
-            //   pages 1,2         -> spread 1 (empty left / title right)
-            //   pages 3,4         -> spread 2 (flower)
-            //   pages 5,6         -> spread 3 (dog)
-            //   pages 7,8         -> spread 4 (cat)
-            //   pages 9,10        -> spread 5 (car)
-            //   pages 11,12       -> spread 6 (tree)
-            //   pages 13,14       -> spread 7 (sun)
-            //   page 15           -> spread 8 (back cover)
-            function pageToSpread(pageNum) {
-                if (pageNum === 0) return 0;
-                if (pageNum === 15) return 8;
-                return Math.ceil(pageNum / 2);
-            }
+  // Page 60 and 61
+  sentence('ខ្ញុំ អាច មើលឃើញ  [mango].'),
+  picture('🥭', 'mango'),
 
-            function updateFlip() {
-                pages.forEach(page => {
-                    const pageNum = parseInt(page.getAttribute('data-page'), 10);
-                    const pageSpread = pageToSpread(pageNum);
+  // Page 62 and 63
+  sentence('ខ្ញុំ អាច មើលឃើញ  [egg].'),
+  picture('🥚', 'egg'),
 
-                    // Special styling for cover and back cover (full width)
-                    if (pageNum === 0 || pageNum === 15) {
-                        page.style.width = '100%';
-                        page.style.left = '0';
-                        page.style.borderRadius = '8px';
-                        page.style.borderRight = pageNum === 0 ? '2px solid #1d3442' : '2px solid #1d3442';
-                        page.style.borderLeft = pageNum === 15 ? '2px solid #1d3442' : '2px solid #1d3442';
-                    } else {
-                        const isLeft = (pageNum % 2 === 1);
-                        page.style.width = '50%';
-                        page.style.left = isLeft ? '0' : '50%';
-                        page.style.borderRadius = isLeft ? '8px 0 0 8px' : '0 8px 8px 0';
-                        page.style.borderRight = isLeft ? '1px solid #d0c0ac' : '1px solid #d0c0ac';
-                        page.style.borderLeft = isLeft ? '1px solid #d0c0ac' : '1px solid #d0c0ac';
-                    }
+  // Page 64 and 65
+  sentence('ខ្ញុំ អាច មើលឃើញ  [cake].'),
+  picture('🎂', 'cake'),
 
-                    if (pageSpread < currentSpread) {
-                        if (pageNum !== 0 && pageNum !== 15) {
-                            if (pageNum % 2 === 1) page.style.transform = 'rotateY(0deg)';
-                            else page.style.transform = 'rotateY(-180deg)';
-                        } else {
-                            page.style.transform = 'rotateY(0deg)';
-                        }
-                        page.style.zIndex = 10 + pageSpread;
-                        page.style.filter = 'brightness(0.92) drop-shadow(-2px 0 6px rgba(0,0,0,0.06))';
-                    } else if (pageSpread === currentSpread) {
-                        page.style.transform = 'rotateY(0deg)';
-                        page.style.zIndex = 150;
-                        page.style.filter = 'brightness(1) drop-shadow(0 0 6px rgba(0,0,0,0.02))';
-                    } else {
-                        if (pageNum === 0 || pageNum === 15) {
-                            page.style.transform = 'rotateY(0deg)';
-                        } else {
-                            if (pageNum % 2 === 1) page.style.transform = 'rotateY(180deg)';
-                            else page.style.transform = 'rotateY(0deg)';
-                        }
-                        page.style.zIndex = 10 + (TOTAL_PAGES - pageNum);
-                        page.style.filter = 'brightness(0.96) drop-shadow(2px 0 8px rgba(0,0,0,0.04))';
-                    }
+  // Page 66 and 67
+  sentence('ខ្ញុំ អាច មើលឃើញ  [ball].'),
+  picture('⚽', 'ball'),
 
-                    // Hide pages that should not be visible
-                    if (pageSpread === currentSpread) {
-                        page.style.display = 'flex';
-                    } else {
-                        page.style.display = 'none';
-                    }
-                });
+  // Page 68 and 69
+  sentence('ខ្ញុំ អាច មើលឃើញ  [kite].'),
+  picture('🪁', 'kite'),
 
-                if (currentSpread < spreadLabels.length) pageIndicator.textContent = spreadLabels[currentSpread];
+  // Page 70 and 71
+  sentence('ខ្ញុំ អាច មើលឃើញ  [book].'),
+  picture('📕', 'book'),
 
-                // Handle cover-only and back-only states
-                if (currentSpread === 0) {
-                    flipbookEl.classList.add('cover-only');
-                    flipbookEl.classList.remove('back-only');
-                    document.querySelector('.page[data-page="0"]').style.display = 'flex';
-                } else {
-                    flipbookEl.classList.remove('cover-only');
-                }
-                
-                if (currentSpread === SPREADS - 1) {
-                    flipbookEl.classList.add('back-only');
-                    flipbookEl.classList.remove('cover-only');
-                    document.querySelector('.page[data-page="15"]').style.display = 'flex';
-                } else {
-                    flipbookEl.classList.remove('back-only');
-                }
-            }
+  // Page 72 and 73
+  sentence('ខ្ញុំ អាច មើលឃើញ  [pencil].'),
+  picture('✏️', 'pencil'),
 
-            // Determine which two page elements animate for a given transition.
-            // Uses the same spread definition as pageToSpread() above, so the
-            // page that "leaves" and the page that "enters" are always the
-            // correct physical pages for that spread.
-            function getFlipPages(oldSpread, newSpread, dir) {
-                if (dir === 1) {
-                    if (oldSpread === 0) {
-                        return {
-                            leaving: document.querySelector('.page[data-page="0"]'),
-                            entering: document.querySelector('.page[data-page="1"]')
-                        };
-                    } else if (newSpread === 8) {
-                        return {
-                            leaving: document.querySelector('.page[data-page="14"]'),
-                            entering: document.querySelector('.page[data-page="15"]')
-                        };
-                    } else {
-                        return {
-                            leaving: document.querySelector(`.page[data-page="${oldSpread * 2}"]`),
-                            entering: document.querySelector(`.page[data-page="${newSpread * 2 - 1}"]`)
-                        };
-                    }
-                } else {
-                    if (newSpread === 0) {
-                        return {
-                            leaving: document.querySelector('.page[data-page="1"]'),
-                            entering: document.querySelector('.page[data-page="0"]')
-                        };
-                    } else if (oldSpread === 8) {
-                        return {
-                            leaving: document.querySelector('.page[data-page="15"]'),
-                            entering: document.querySelector('.page[data-page="14"]')
-                        };
-                    } else {
-                        return {
-                            leaving: document.querySelector(`.page[data-page="${oldSpread * 2 - 1}"]`),
-                            entering: document.querySelector(`.page[data-page="${newSpread * 2}"]`)
-                        };
-                    }
-                }
-            }
+  // Page 74 and 75
+  sentence('ខ្ញុំ អាច មើលឃើញ  [chair].'),
+  picture('🪑', 'chair'),
 
-            function playFlipAnimation(el, name) {
-                if (!el) return;
-                el.style.display = 'flex';
-                el.style.zIndex = 500;
-                el.style.animation = 'none';
-                void el.offsetWidth;
-                el.style.animation = `${name} ${FLIP_MS}ms cubic-bezier(0.45, 0.05, 0.55, 0.95) both`;
-            }
+  // Page 76 and 77
+  sentence('ខ្ញុំ អាច មើលឃើញ  [house].'),
+  picture('🏠', 'house'),
 
-            function goToSpread(spreadIndex) {
-                if (isFlipping) return;
-                if (spreadIndex < 0 || spreadIndex >= SPREADS || spreadIndex === currentSpread) return;
-                isFlipping = true;
+  // Page 78 and 79
+  sentence('ខ្ញុំ អាច មើលឃើញ  [tree].'),
+  picture('🌳', 'tree'),
 
-                const oldSpread = currentSpread;
-                const dir = spreadIndex > currentSpread ? 1 : -1;
-                const { leaving, entering } = getFlipPages(oldSpread, spreadIndex, dir);
+  // Page 80 and 81
+  sentence('ខ្ញុំ អាច មើលឃើញ  [flower].'),
+  picture('🌸', 'flower'),
 
-                currentSpread = spreadIndex;
-                updateFlip();
+  // Page 82 and 83
+  sentence('ខ្ញុំ អាច មើលឃើញ  [star].'),
+  picture('⭐', 'star'),
 
-                if (leaving && entering) {
-                    playFlipAnimation(leaving, dir === 1 ? 'flipLeaveForward' : 'flipLeaveBackward');
-                    playFlipAnimation(entering, dir === 1 ? 'flipEnterForward' : 'flipEnterBackward');
-                }
+  // Page 84: last page
+  sentence('The End')
+];
 
-                setTimeout(() => {
-                    if (leaving) leaving.style.animation = '';
-                    if (entering) entering.style.animation = '';
-                    updateFlip();
-                    isFlipping = false;
-                }, FLIP_MS);
-            }
+// pos = spread number (two pages: 2s and 2s+1), or page number in one-page mode.
+let pos = 0, single = false, busy = false;
+const lastSpread = () => Math.floor(pages.length / 2);
+const html = n => pages[n - 1] ?? null;     // null = no page on this side
 
-            // ============================================================
-            //  EVENT LISTENERS
-            // ============================================================
-            touchLeft.addEventListener('click', function(e) {
-                if (isFlipping) return;
-                if (currentSpread > 0) goToSpread(currentSpread - 1);
-                e.stopPropagation();
-            });
+function fill(el, n) {
+  el.innerHTML = html(n) ?? '';
+  el.classList.toggle('none', html(n) === null);
+  addCover(el, n);
+}
 
-            touchRight.addEventListener('click', function(e) {
-                if (isFlipping) return;
-                if (currentSpread < SPREADS - 1) goToSpread(currentSpread + 1);
-                e.stopPropagation();
-            });
+// ---------- Keep each sentence on one line ----------
+// Start at the normal size (11cqw), then shrink only the sentences that are too wide.
+function fitSentences() {
+  for (const p of book.querySelectorAll('.sentence p, .cover h1')) {
+    p.style.fontSize = '';
+    const box = p.parentElement, style = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (room > 0 && p.offsetWidth > room) p.style.fontSize = `${11 * room / p.offsetWidth * .98}cqw`;
+  }
+}
+// measure again when the Khmer font finishes loading
+document.fonts.ready.then(fitSentences);
+document.fonts.addEventListener('loadingdone', fitSentences);
 
-            document.addEventListener('keydown', function(e) {
-                if (isFlipping) return;
-                if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
-                    if (currentSpread > 0) goToSpread(currentSpread - 1);
-                } else if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
-                    if (currentSpread < SPREADS - 1) goToSpread(currentSpread + 1);
-                    e.preventDefault();
-                }
-            });
+// ---------- Draggable covers ----------
+let moved = {};
+let folded = {};  // page numbers whose picture cover is folded open   // page number -> how far its cover was dragged (fraction of page width)
 
-            wrapper.addEventListener('contextmenu', (e) => e.preventDefault());
+function addCover(el, n) {
+  const mode = $('mode').value;
+  const target = mode !== 'normal' &&
+    el.querySelector(mode === 'word' ? '.sentence .target' : '.picture .target');
+  if (!target) return;
 
-            function handleResize() { updateFlip(); }
-            window.addEventListener('resize', handleResize);
-            window.addEventListener('orientationchange', function() { setTimeout(handleResize, 300); });
+  const flap = document.createElement('div');
+  const foldable = mode === 'picture';
+  flap.className = 'flap' + (foldable ? ' foldable' : '');
+  flap.tabIndex = 0;
+  flap.setAttribute('role', 'button');
+  flap.setAttribute('aria-label', foldable
+    ? 'Picture cover. Tap or press Enter to fold, drag to move.'
+    : `Cover showing ${flap.textContent}. Drag it away, or press Enter.`);
+  // word covers show the first consonant (letter) of the hidden word
+  if (!foldable) flap.textContent = Array.from(target.textContent.trim())[0] || '';
+  target.append(flap);
 
-            // ============================================================
-            //  INIT - Start with cover page only
-            // ============================================================
-            currentSpread = 0;
-            updateFlip();
-        })();
-    </script>
+  const place = ([x, y]) => {
+    const fold = foldable ? ` perspective(150cqw) rotateX(${folded[n] ? 120 : 0}deg)` : '';
+    flap.style.transform = `translate(${x * 100}cqw, ${y * 100}cqw)${fold}`;
+    flap.classList.toggle('folded', !!folded[n]);
+  };
+  place(moved[n] || [0, 0]);
+  const toggleFold = () => {
+    flap.classList.add('folding');       // animate the fold, but not dragging
+    folded[n] = !folded[n];
+    place(moved[n] || [0, 0]);
+  };
+
+  let drag = null;
+  flap.onpointerdown = e => {
+    e.stopPropagation();               // do not turn the page
+    e.preventDefault();
+    flap.setPointerCapture(e.pointerId);
+    flap.classList.remove('folding');
+    const page = el.getBoundingClientRect(), box = flap.getBoundingClientRect();
+    drag = {
+      x: e.clientX, y: e.clientY, dragged: false, from: moved[n] || [0, 0], width: page.width,
+      // limits keep the cover inside the page so it cannot get lost
+      minX: page.left - box.left, maxX: page.right - box.right,
+      minY: page.top - box.top,   maxY: page.bottom - box.bottom
+    };
+  };
+  flap.onpointermove = e => {
+    if (!drag) return;
+    // small finger movements still count as a tap
+    if (!drag.dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.dragged = true;
+    const dx = Math.max(drag.minX, Math.min(drag.maxX, e.clientX - drag.x));
+    const dy = Math.max(drag.minY, Math.min(drag.maxY, e.clientY - drag.y));
+    moved[n] = [drag.from[0] + dx / drag.width, drag.from[1] + dy / drag.width];
+    place(moved[n]);
+  };
+  flap.onpointerup = e => {
+    e.stopPropagation();
+    if (foldable && drag && !drag.dragged) toggleFold();
+    drag = null;
+  };
+  flap.onpointercancel = () => drag = null;
+  if (!foldable) flap.ondblclick = () => { delete moved[n]; place([0, 0]); };   // cover again
+  flap.onkeydown = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (foldable) return toggleFold();
+    if (moved[n]) delete moved[n]; else moved[n] = [0, .3];
+    place(moved[n] || [0, 0]);
+  };
+}
+
+const firstPos = () => single ? 1 : 0;
+const lastPos = () => single ? pages.length : lastSpread();
+
+function updateBar() {
+  const shown = (single ? [pos] : [pos * 2, pos * 2 + 1]).filter(n => n >= 1 && n <= pages.length);
+  num.value = `${shown.join('-')}/${pages.length}`;
+  $('first').disabled = $('prev').disabled = pos === firstPos();
+  $('next').disabled = $('last').disabled = pos === lastPos();
+}
+
+function render() {
+  if (single) fill(right, pos);
+  else {
+    fill(left, pos * 2);
+    fill(right, pos * 2 + 1);
+  }
+  fitSentences();
+  updateBar();
+}
+
+// switch between one and two pages when the screen size or rotation changes
+function layout() {
+  const box = book.parentElement;
+  const narrow = box.clientWidth < 700 && box.clientWidth < box.clientHeight;
+  if (busy || narrow === single) return;
+  single = narrow;
+  pos = single ? Math.max(1, Math.min(pages.length, pos * 2 + 1)) : Math.floor(pos / 2);
+  book.classList.toggle('single', single);
+  render();
+}
+
+// ---------- Page turn ----------
+function goTo(target) {
+  target = Math.max(firstPos(), Math.min(lastPos(), target));
+  if (busy || target === pos) return;
+  busy = true;
+  const forward = target > pos;
+  const onRight = forward || single;   // side the turning sheet starts on
+
+  const leaf = document.createElement('div');
+  leaf.className = 'leaf ' + (onRight ? 'right' : 'left');
+  leaf.style.transformOrigin = onRight ? 'left center' : 'right center';
+
+  const front = document.createElement('div');
+  const back = document.createElement('div');
+  front.className = 'page front';
+  back.className = 'page back';
+  if (!onRight) {
+    front.className = 'page back'; back.className = 'page front';
+    front.style.transform = 'none'; back.style.transform = 'rotateY(180deg)';
+  }
+
+  if (single) {
+    fill(front, forward ? pos : target);
+    back.innerHTML = '';
+    if (forward) fill(right, target);
+  } else {
+    fill(front, forward ? pos * 2 + 1 : pos * 2);
+    fill(back,  forward ? target * 2  : target * 2 + 1);
+    if (forward) fill(right, target * 2 + 1);
+    else fill(left, target * 2);
+  }
+  leaf.append(front, back);
+  book.append(leaf);
+  fitSentences();   // the turning sheet and the page under it
+
+  let turn = [0, forward ? -180 : 180];
+  if (single && !forward) turn = [-180, 0];   // previous page swings back in
+
+  const slow = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  leaf.animate(
+    turn.map(d => ({transform: `rotateY(${d}deg)`})),
+    {duration: slow ? 800 : 1, easing: 'ease-in-out', fill: 'forwards'}
+  ).onfinish = () => {
+    pos = target;
+    const shown = single ? [pos] : [pos * 2, pos * 2 + 1];
+    for (const n in moved) if (!shown.includes(+n)) delete moved[n];
+    for (const n in folded) if (!shown.includes(+n)) delete folded[n];
+    render();
+    leaf.remove();
+    busy = false;
+    layout();
+  };
+}
+
+// ---------- Controls ----------
+$('first').onclick = () => goTo(firstPos());
+$('prev').onclick  = () => goTo(pos - 1);
+$('next').onclick  = () => goTo(pos + 1);
+$('last').onclick  = () => goTo(lastPos());
+
+num.onfocus = () => num.select();
+num.onblur = updateBar;
+num.onkeydown = e => {
+  if (e.key !== 'Enter') return;
+  const n = parseInt(num.value, 10);
+  num.blur();
+  if (n) goTo(single ? n : Math.floor(n / 2));
+};
+
+document.addEventListener('keydown', e => {
+  if (e.target === num || e.target.id === 'mode') return;
+  if (e.key === 'ArrowRight') goTo(pos + 1);
+  if (e.key === 'ArrowLeft') goTo(pos - 1);
+});
+
+// click a side, or swipe
+let startX = null;
+book.onpointerdown = e => startX = e.clientX;
+book.onpointercancel = () => startX = null;
+book.onpointerup = e => {
+  if (startX === null) return;
+  const move = e.clientX - startX;
+  const box = book.getBoundingClientRect();
+  const forward = Math.abs(move) > 30 ? move < 0 : e.clientX > box.left + box.width / 2;
+  goTo(pos + (forward ? 1 : -1));
+  startX = null;
+};
+
+// load your own page images, sorted by file name
+$('mode').onchange = () => {
+  moved = {};
+  folded = {};
+  if (!busy) render();
+};
+
+$('files').onchange = e => {
+  const list = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
+  if (!list.length || busy) return;
+  moved = {};
+  pages = list.map(f => img(URL.createObjectURL(f)));
+  pos = firstPos();
+  render();
+};
+
+render();
+new ResizeObserver(layout).observe(book.parentElement);
+</script>
 </body>
 </html>
-
