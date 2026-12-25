@@ -41,6 +41,7 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 .cover{padding:6cqw}
 .cover h1{font:bold 11cqw/1.5 Arial,Helvetica,'Siemreap',sans-serif;white-space:nowrap}
 .cover span{font-size:30cqw;line-height:1}
+.cover span img{width:30cqw;height:30cqw;object-fit:contain;display:block}
 .cover p{font-size:5cqw}
 .text{height:100%;padding:12cqw;display:flex;flex-direction:column;justify-content:space-between;color:#223}
 .text h2{font:bold 9cqw Georgia,'Siemreap',serif}
@@ -56,7 +57,8 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 
 /* draggable covers */
 .target{position:relative;display:inline-block}
-.photo{width:100%;height:100%}
+.photo{width:55cqw;height:55cqw}  /* same size and place as the emoji */
+.photo img{display:block}
 .flap{position:absolute;inset:-1cqw -2cqw;z-index:2;border-radius:2cqw;cursor:grab;touch-action:none;
   background:#ffc928 repeating-linear-gradient(45deg,transparent 0 3cqw,rgba(255,255,255,.35) 3cqw 6cqw);
   border:.8cqw solid #d98e00;box-shadow:0 1cqw 2cqw rgba(0,0,0,.3)}
@@ -162,171 +164,171 @@ const picture = (pic, name = '') => `<div class="picture">${pic.includes('.')
 // ---------- Your pages ----------
 let pages = [
   // Page 1: front cover
-  cover('ខ្ញុំ ទៅ​ ផ្សារ ដោយសារ', '🚗'),
+  cover('ខ្ញុំ អាច មើលឃើញ', '<img src="images/car.png" alt="ឡាន">'),
   // Page 2: empty
   '',
   // Page 3: inside cover
-  cover('ខ្ញុំ ទៅ ផ្សារ ដោយសារ', '🚗'),
+  cover('ខ្ញុំ អាច មើលឃើញ', '<img src="images/car.png" alt="ឡាន">'),
 
-  // Page 4 and 5
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ឡាន]។'),
-  picture('🚗', 'ឡាន'),
+// Page 4 and 5
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឡាន]។'),
+  picture('images/car.png', 'ឡាន'),
 
   // Page 6 and 7
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ [ឡានក្រុង]។'),
-  picture('🚌', 'ឡានក្រុង'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឡានក្រុង]។'),
+  picture('images/bus.png', 'ឡានក្រុង'),
 
   // Page 8 and 9
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [កង់]។'),
-  picture('🚲', 'កង់'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [កង់]។'),
+  picture('images/bicycle.png', 'កង់'),
 
   // Page 10 and 11
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [រថភ្លើង]។'),
-  picture('🚆', 'រថភ្លើង'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [រថភ្លើង]។'),
+  picture('images/train.png', 'រថភ្លើង'),
 
   // Page 12 and 13
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [ទូក]។'),
-  picture('⛵', 'ទូក'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [ទូក]។'),
+  picture('images/boat.png', 'ទូក'),
 
   // Page 14 and 15
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [យន្តហោះ]។'),
-  picture('✈️', 'យន្តហោះ'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [យន្តហោះ]។'),
+  picture('images/airplane.png', 'យន្តហោះ'),
 
   // Page 16 and 17
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [ឡានទ្រុង]។'),
-  picture('🚚', 'ឡានទ្រុង'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឡានទ្រុង]។'),
+  picture('images/truck.png', 'ឡានទ្រុង'),
 
   // Page 18 and 19
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [ឆ្កែ]។'),
-  picture('🐕', 'ឆ្កែ'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឆ្កែ]។'),
+  picture('images/dog.png', 'ឆ្កែ'),
 
   // Page 20 and 21
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [ឆ្មា]។'),
-  picture('🐈', 'ឆ្មា'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [ឆ្មា]។'),
+  picture('images/cat.png', 'ឆ្មា'),
 
   // Page 22 and 23
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [ទា]។'),
-  picture('🦆', 'ទា'),
+  sentence('ខ្ញុំ អាច មើលឃើញ [ទា]។'),
+  picture('images/duck.png', 'ទា'),
 
   // Page 24 and 25
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [គោ]។'),
-  picture('🐄', 'cow'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [គោ]។'),
+  picture('images/cow.png', 'cow'),
 
   // Page 26 and 27
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [ជ្រូក]។'),
-  picture('🐖', 'pig'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [ជ្រូក]។'),
+  picture('images/pig.png', 'pig'),
 
   // Page 28 and 29
-  sentence('ខ្ញុំ ទៅ ផ្សារ ដោយសារ  [សេះ]។'),
-  picture('🐎', 'horse'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [សេះ]។'),
+  picture('images/horse.png', 'horse'),
 
   // Page 30 and 31
   sentence('ខ្ញុំ អាច មើលឃើញ  [ត្រី]។'),
-  picture('🐟', 'fish'),
+  picture('images/fish.png', 'fish'),
 
   // Page 32 and 33
-  sentence('ខ្ញុំ អាច មើលឃើញ  [bird]។'),
-  picture('🐦', 'bird'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [bird].'),
+  picture('images/bird.png', 'bird'),
 
   // Page 34 and 35
   sentence('ខ្ញុំ អាច មើលឃើញ  [frog].'),
-  picture('🐸', 'frog'),
+  picture('images/frog.png', 'frog'),
 
   // Page 36 and 37
   sentence('ខ្ញុំ អាច មើលឃើញ  [rabbit].'),
-  picture('🐇', 'rabbit'),
+  picture('images/rabbit.png', 'rabbit'),
 
   // Page 38 and 39
   sentence('ខ្ញុំ អាច មើលឃើញ  [monkey].'),
-  picture('🐒', 'monkey'),
+  picture('images/monkey.png', 'monkey'),
 
   // Page 40 and 41
   sentence('ខ្ញុំ អាច មើលឃើញ  [lion].'),
-  picture('🦁', 'lion'),
+  picture('images/lion.png', 'lion'),
 
   // Page 42 and 43
   sentence('ខ្ញុំ អាច មើលឃើញ  [tiger].'),
-  picture('🐅', 'tiger'),
+  picture('images/tiger.png', 'tiger'),
 
   // Page 44 and 45
   sentence('ខ្ញុំ អាច មើលឃើញ  [elephant].'),
-  picture('🐘', 'elephant'),
+  picture('images/elephant.png', 'elephant'),
 
   // Page 46 and 47
   sentence('ខ្ញុំ អាច មើលឃើញ a [giraffe].'),
-  picture('🦒', 'giraffe'),
+  picture('images/giraffe.png', 'giraffe'),
 
   // Page 48 and 49
   sentence('ខ្ញុំ អាច មើលឃើញ  [zebra].'),
-  picture('🦓', 'zebra'),
+  picture('images/zebra.png', 'zebra'),
 
   // Page 50 and 51
   sentence('ខ្ញុំ អាច មើលឃើញ  [bee].'),
-  picture('🐝', 'bee'),
+  picture('images/bee.png', 'bee'),
 
   // Page 52 and 53
   sentence('ខ្ញុំ អាច មើលឃើញ  [butterfly].'),
-  picture('🦋', 'butterfly'),
+  picture('images/butterfly.png', 'butterfly'),
 
   // Page 54 and 55
   sentence('ខ្ញុំ អាច មើលឃើញ  [apple].'),
-  picture('🍎', 'apple'),
+  picture('images/apple.png', 'apple'),
 
   // Page 56 and 57
   sentence('ខ្ញុំ អាច មើលឃើញ  [banana].'),
-  picture('🍌', 'banana'),
+  picture('images/banana.png', 'banana'),
 
   // Page 58 and 59
   sentence('ខ្ញុំ អាច មើលឃើញ  [orange].'),
-  picture('🍊', 'orange'),
+  picture('images/orange.png', 'orange'),
 
   // Page 60 and 61
   sentence('ខ្ញុំ អាច មើលឃើញ  [mango].'),
-  picture('🥭', 'mango'),
+  picture('images/mango.png', 'mango'),
 
   // Page 62 and 63
   sentence('ខ្ញុំ អាច មើលឃើញ  [egg].'),
-  picture('🥚', 'egg'),
+  picture('images/egg.png', 'egg'),
 
   // Page 64 and 65
   sentence('ខ្ញុំ អាច មើលឃើញ  [cake].'),
-  picture('🎂', 'cake'),
+  picture('images/cake.png', 'cake'),
 
   // Page 66 and 67
   sentence('ខ្ញុំ អាច មើលឃើញ  [ball].'),
-  picture('⚽', 'ball'),
+  picture('images/ball.png', 'ball'),
 
   // Page 68 and 69
   sentence('ខ្ញុំ អាច មើលឃើញ  [kite].'),
-  picture('🪁', 'kite'),
+  picture('images/kite.png', 'kite'),
 
   // Page 70 and 71
   sentence('ខ្ញុំ អាច មើលឃើញ  [book].'),
-  picture('📕', 'book'),
+  picture('images/book.png', 'book'),
 
   // Page 72 and 73
   sentence('ខ្ញុំ អាច មើលឃើញ  [pencil].'),
-  picture('✏️', 'pencil'),
+  picture('images/pencil.png', 'pencil'),
 
   // Page 74 and 75
   sentence('ខ្ញុំ អាច មើលឃើញ  [chair].'),
-  picture('🪑', 'chair'),
+  picture('images/chair.png', 'chair'),
 
   // Page 76 and 77
   sentence('ខ្ញុំ អាច មើលឃើញ  [house].'),
-  picture('🏠', 'house'),
+  picture('images/house.png', 'house'),
 
   // Page 78 and 79
   sentence('ខ្ញុំ អាច មើលឃើញ  [tree].'),
-  picture('🌳', 'tree'),
+  picture('images/tree.png', 'tree'),
 
   // Page 80 and 81
   sentence('ខ្ញុំ អាច មើលឃើញ  [flower].'),
-  picture('🌸', 'flower'),
+  picture('images/flower.png', 'flower'),
 
   // Page 82 and 83
   sentence('ខ្ញុំ អាច មើលឃើញ  [star].'),
-  picture('⭐', 'star'),
+  picture('images/star.png', 'star'),
 
   // Page 84: last page
   sentence('The End')
@@ -372,11 +374,11 @@ function addCover(el, n) {
   flap.className = 'flap' + (foldable ? ' foldable' : '');
   flap.tabIndex = 0;
   flap.setAttribute('role', 'button');
+  // word covers show the first consonant (letter) of the hidden word
+  if (!foldable) flap.textContent = Array.from(target.textContent.trim())[0] || '';
   flap.setAttribute('aria-label', foldable
     ? 'Picture cover. Tap or press Enter to fold, drag to move.'
     : `Cover showing ${flap.textContent}. Drag it away, or press Enter.`);
-  // word covers show the first consonant (letter) of the hidden word
-  if (!foldable) flap.textContent = Array.from(target.textContent.trim())[0] || '';
   target.append(flap);
 
   const place = ([x, y]) => {
