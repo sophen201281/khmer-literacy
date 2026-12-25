@@ -4,11 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Flip Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Siemreap&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{height:100%}
 body{height:100dvh}
-body{display:flex;flex-direction:column;font-family:Arial,Helvetica,sans-serif;overflow:hidden;
+body{display:flex;flex-direction:column;font-family:Arial,Helvetica,'Siemreap',sans-serif;overflow:hidden;
   background:linear-gradient(#2ea8f7,#bfe8ff 55%,#fff)}
 main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;container-type:size}
 
@@ -35,17 +38,17 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 /* sample pages */
 .cover{height:100%;background:#123c69;color:#fff;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;gap:5cqw}
-.cover h1{font:bold 14cqw/1.05 Georgia,serif}
+.cover h1{font:bold 14cqw/1.05 Georgia,'Siemreap',serif}
 .cover span{font-size:30cqw;line-height:1}
 .cover p{font-size:5cqw}
 .text{height:100%;padding:12cqw;display:flex;flex-direction:column;justify-content:space-between;color:#223}
-.text h2{font:bold 9cqw Georgia,serif}
+.text h2{font:bold 9cqw Georgia,'Siemreap',serif}
 .text p{font-size:5cqw;line-height:1.6}
 .text small{font-size:4cqw;text-align:center}
 
 .sentence,.picture{height:100%;display:flex;align-items:center;justify-content:center;
   text-align:center;padding:10cqw;color:#223}
-.sentence p{font:bold 11cqw/1.5 Arial,Helvetica,sans-serif}
+.sentence p{font:bold 11cqw/1.5 Arial,Helvetica,'Siemreap',sans-serif}
 .picture span{font-size:55cqw;line-height:1}
 
 /* draggable covers */
@@ -66,14 +69,15 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 .folded::after{display:none}
 
 /* bottom bar */
-select{height:40px;border:0;border-radius:4px;padding:0 8px;font-size:16px;max-width:100%}
+select{height:40px;border:0;border-radius:4px;padding:0 8px;font-size:16px;max-width:100%;
+  font-family:Arial,Helvetica,'Siemreap',sans-serif}
 nav{background:#ff8040;display:flex;justify-content:center;align-items:center;gap:3vw;padding:12px}
 button{background:none;border:0;color:#fff;font-size:30px;width:44px;height:40px;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
 #num{width:96px;height:40px;border:0;text-align:center;font-size:19px}
-label{color:#fff;cursor:pointer;font-size:14px;text-decoration:underline}
+label,#home{color:#fff;cursor:pointer;font-size:14px;text-decoration:underline}
 label input{position:absolute;opacity:0;width:1px}
-button:focus-visible,#num:focus-visible,label:focus-within{outline:3px solid #123c69}
+button:focus-visible,#num:focus-visible,label:focus-within,#home:focus-visible{outline:3px solid #123c69}
 /* one page at a time on narrow, upright screens */
 .book.single{width:min(96cqw,96cqh * 505 / 660);aspect-ratio:505/660}
 .single>.left{display:none}
@@ -82,7 +86,7 @@ button:focus-visible,#num:focus-visible,label:focus-within{outline:3px solid #12
 /* device safe areas (notches, home bar) */
 main{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
 nav{flex-wrap:wrap;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-button,label{touch-action:manipulation}
+button,label,#home{touch-action:manipulation}
 
 /* phones */
 @media(max-width:520px){
@@ -100,7 +104,7 @@ button,label{touch-action:manipulation}
   nav{padding:20px;gap:48px}
   button{font-size:40px;width:60px;height:52px}
   #num{width:130px;height:52px;font-size:26px}
-  label{font-size:20px}
+  label,#home{font-size:20px}
 }
 </style>
 </head>
@@ -124,6 +128,7 @@ button,label{touch-action:manipulation}
     <option value="word">Cover the words</option>
     <option value="picture">Cover the pictures</option>
   </select>
+  <a id="home" href="../index.html">🏠 Home</a>
   <label>Open my pages<input type="file" id="files" accept="image/*" multiple></label>
 </nav>
 
