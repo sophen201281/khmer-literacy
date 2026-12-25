@@ -38,7 +38,8 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 /* sample pages */
 .cover{height:100%;background:#123c69;color:#fff;display:flex;flex-direction:column;
   align-items:center;justify-content:center;text-align:center;gap:5cqw}
-.cover h1{font:bold 14cqw/1.05 Georgia,'Siemreap',serif}
+.cover{padding:6cqw}
+.cover h1{font:bold 11cqw/1.5 Arial,Helvetica,'Siemreap',sans-serif;white-space:nowrap}
 .cover span{font-size:30cqw;line-height:1}
 .cover p{font-size:5cqw}
 .text{height:100%;padding:12cqw;display:flex;flex-direction:column;justify-content:space-between;color:#223}
@@ -49,6 +50,8 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 .sentence,.picture{height:100%;display:flex;align-items:center;justify-content:center;
   text-align:center;padding:10cqw;color:#223}
 .sentence p{font:bold 11cqw/1.5 Arial,Helvetica,'Siemreap',sans-serif}
+.sentence{padding:6cqw}
+.sentence p{white-space:nowrap}
 .picture span{font-size:55cqw;line-height:1}
 
 /* draggable covers */
@@ -145,7 +148,7 @@ const book = $('book'), left = $('left'), right = $('right'), num = $('num');
 // The "Page" numbers in the comments are only labels to help you find a page.
 const img = src => `<img src="${src}" alt="">`;   // used by "Open my pages"
 
-const cover = (title, pic, subtitle) =>
+const cover = (title, pic, subtitle = '') =>
   `<div class="cover"><h1>${title}</h1><span>${pic}</span><p>${subtitle}</p></div>`;
 const sentence = text =>
   `<div class="sentence"><p>${text.replace(/\[(.*?)\]/g, '<span class="target">$1</span>')}</p></div>`;
@@ -156,7 +159,7 @@ const picture = (pic, name = '') => `<div class="picture">${pic.includes('.')
 // ---------- Your pages ----------
 let pages = [
   // Page 1: front cover
-  cover('ខ្ញុំ​ អាច មើលឃើញ', '🚗'),
+  cover('ខ្ញុំ អាច មើលឃើញ', '🚗'),
   // Page 2: empty
   '',
   // Page 3: inside cover
@@ -337,6 +340,20 @@ function fill(el, n) {
   addCover(el, n);
 }
 
+// ---------- Keep each sentence on one line ----------
+// Start at the normal size (11cqw), then shrink only the sentences that are too wide.
+function fitSentences() {
+  for (const p of book.querySelectorAll('.sentence p, .cover h1')) {
+    p.style.fontSize = '';
+    const box = p.parentElement, style = getComputedStyle(box);
+    const room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+    if (room > 0 && p.offsetWidth > room) p.style.fontSize = `${11 * room / p.offsetWidth * .98}cqw`;
+  }
+}
+// measure again when the Khmer font finishes loading
+document.fonts.ready.then(fitSentences);
+document.fonts.addEventListener('loadingdone', fitSentences);
+
 // ---------- Draggable covers ----------
 let moved = {};
 let folded = {};  // page numbers whose picture cover is folded open   // page number -> how far its cover was dragged (fraction of page width)
@@ -425,6 +442,7 @@ function render() {
     fill(left, pos * 2);
     fill(right, pos * 2 + 1);
   }
+  fitSentences();
   updateBar();
 }
 
@@ -472,6 +490,7 @@ function goTo(target) {
   }
   leaf.append(front, back);
   book.append(leaf);
+  fitSentences();   // the turning sheet and the page under it
 
   let turn = [0, forward ? -180 : 180];
   if (single && !forward) turn = [-180, 0];   // previous page swings back in
