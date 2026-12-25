@@ -61,6 +61,9 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
   background:#ffc928 repeating-linear-gradient(45deg,transparent 0 3cqw,rgba(255,255,255,.35) 3cqw 6cqw);
   border:.8cqw solid #d98e00;box-shadow:0 1cqw 2cqw rgba(0,0,0,.3)}
 .flap:active{cursor:grabbing}
+/* the initial consonant shown on a word cover */
+.flap{display:flex;align-items:center;justify-content:flex-start;padding-left:1.2cqw;color:#123c69;
+  text-shadow:0 0 1cqw #fff,0 0 1cqw #fff}
 .flap:focus-visible{outline:3px solid #123c69}
 
 /* folding picture cover: hinged along its top edge */
@@ -206,19 +209,19 @@ let pages = [
   picture('🦆', 'ទា'),
 
   // Page 24 and 25
-  sentence('ខ្ញុំ អាច មើលឃើញ a [cow].'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [គោ].'),
   picture('🐄', 'cow'),
 
   // Page 26 and 27
-  sentence('ខ្ញុំ អាច មើលឃើញ a [pig].'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [ជ្រូក].'),
   picture('🐖', 'pig'),
 
   // Page 28 and 29
-  sentence('ខ្ញុំ អាច មើលឃើញ a [horse].'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [សេះ].'),
   picture('🐎', 'horse'),
 
   // Page 30 and 31
-  sentence('ខ្ញុំ អាច មើលឃើញ a [fish].'),
+  sentence('ខ្ញុំ អាច មើលឃើញ  [ត្រី].'),
   picture('🐟', 'fish'),
 
   // Page 32 and 33
@@ -371,7 +374,9 @@ function addCover(el, n) {
   flap.setAttribute('role', 'button');
   flap.setAttribute('aria-label', foldable
     ? 'Picture cover. Tap or press Enter to fold, drag to move.'
-    : 'Cover. Drag it away, or press Enter.');
+    : `Cover showing ${flap.textContent}. Drag it away, or press Enter.`);
+  // word covers show the first consonant (letter) of the hidden word
+  if (!foldable) flap.textContent = Array.from(target.textContent.trim())[0] || '';
   target.append(flap);
 
   const place = ([x, y]) => {
