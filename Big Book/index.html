@@ -43,7 +43,30 @@ main{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
 .text p{font-size:5cqw;line-height:1.6}
 .text small{font-size:4cqw;text-align:center}
 
+.sentence,.picture{height:100%;display:flex;align-items:center;justify-content:center;
+  text-align:center;padding:10cqw;color:#223}
+.sentence p{font:bold 11cqw/1.5 Arial,Helvetica,sans-serif}
+.picture span{font-size:55cqw;line-height:1}
+
+/* draggable covers */
+.target{position:relative;display:inline-block}
+.photo{width:100%;height:100%}
+.flap{position:absolute;inset:-1cqw -2cqw;z-index:2;border-radius:2cqw;cursor:grab;touch-action:none;
+  background:#ffc928 repeating-linear-gradient(45deg,transparent 0 3cqw,rgba(255,255,255,.35) 3cqw 6cqw);
+  border:.8cqw solid #d98e00;box-shadow:0 1cqw 2cqw rgba(0,0,0,.3)}
+.flap:active{cursor:grabbing}
+.flap:focus-visible{outline:3px solid #123c69}
+
+/* folding picture cover: hinged along its top edge */
+.foldable{transform-origin:top center}
+.foldable::after{content:"";position:absolute;right:0;bottom:0;border-style:solid;
+  border-width:0 0 9cqw 9cqw;border-color:transparent transparent #fff3c4 transparent}
+.folding{transition:transform .6s ease-in-out}
+.flap.folded{background:#ffe79a}
+.folded::after{display:none}
+
 /* bottom bar */
+select{height:40px;border:0;border-radius:4px;padding:0 8px;font-size:16px;max-width:100%}
 nav{background:#ff8040;display:flex;justify-content:center;align-items:center;gap:3vw;padding:12px}
 button{background:none;border:0;color:#fff;font-size:30px;width:44px;height:40px;cursor:pointer}
 button:disabled{opacity:.35;cursor:default}
@@ -69,7 +92,7 @@ button,label{touch-action:manipulation}
 /* phones turned sideways */
 @media(max-height:500px){
   nav{padding-top:2px;padding-bottom:calc(2px + env(safe-area-inset-bottom));gap:4px 14px}
-  button,#num{height:34px}
+  button,#num,select{height:34px}
   label{flex-basis:auto;padding:0}
 }
 /* large screens */
@@ -96,6 +119,11 @@ button,label{touch-action:manipulation}
   <input id="num" aria-label="Page number">
   <button id="next" aria-label="Next page">→</button>
   <button id="last" aria-label="Last page">⇥</button>
+  <select id="mode" aria-label="Book type">
+    <option value="normal">Normal book</option>
+    <option value="word">Cover the words</option>
+    <option value="picture">Cover the pictures</option>
+  </select>
   <label>Open my pages<input type="file" id="files" accept="image/*" multiple></label>
 </nav>
 
@@ -106,21 +134,115 @@ const book = $('book'), left = $('left'), right = $('right'), num = $('num');
 // ---------- Sample pages (replace with your own images) ----------
 // Example: let pages = ['pages/1.jpg', 'pages/2.jpg', 'pages/3.jpg'].map(img);
 const img = src => `<img src="${src}" alt="">`;
-let pages = Array.from({length: 84}, (_, i) => {
-  const n = i + 1;
-  if (n === 2) return '';
-  if (n === 3) return `<div class="cover"><h1>Our Ocean<br>Friends</h1><span>🐳</span><p>A reading book</p></div>`;
-  return `<div class="text"><h2>Page ${n}</h2><p>Put your lesson, story or picture here.</p><small>${n}</small></div>`;
-});
+// Each pair is [word in the sentence, picture]. The picture is an emoji or an image file such as 'car.png'.
+const words = [
+  ['a car','🚗'],['a bus','🚌'],['a bike','🚲'],['a train','🚆'],['a boat','⛵'],
+  ['a plane','✈️'],['a truck','🚚'],['a dog','🐕'],['a cat','🐈'],['a duck','🦆'],
+  ['a cow','🐄'],['a pig','🐖'],['a horse','🐎'],['a fish','🐟'],['a bird','🐦'],
+  ['a frog','🐸'],['a rabbit','🐇'],['a monkey','🐒'],['a lion','🦁'],['a tiger','🐅'],
+  ['an elephant','🐘'],['a giraffe','🦒'],['a zebra','🦓'],['a bee','🐝'],['a butterfly','🦋'],
+  ['an apple','🍎'],['a banana','🍌'],['an orange','🍊'],['a mango','🥭'],['an egg','🥚'],
+  ['a cake','🎂'],['a ball','⚽'],['a kite','🪁'],['a book','📕'],['a pencil','✏️'],
+  ['a chair','🪑'],['a house','🏠'],['a tree','🌳'],['a flower','🌸'],['a star','⭐']
+];
+
+const cover = `<div class="cover"><h1>I Can<br>See</h1><span>🚗</span><p>A reading book</p></div>`;
+const picture = (word, pic) => `<div class="picture">${pic.includes('.')
+  ? `<div class="target photo"><img src="${pic}" alt="${word}"></div>`
+  : `<div class="target"><span role="img" aria-label="${word}">${pic}</span></div>`}</div>`;
+const sentence = word => {
+  const [article, ...noun] = word.split(' ');
+  return `<div class="sentence"><p>I can see ${article} <span class="target">${noun.join(' ')}</span>.</p></div>`;
+};
+
+// page 1 cover, page 2 empty, page 3 cover, then sentence + picture pairs, then the last page
+let pages = [cover, '', cover];
+for (const [word, pic] of words) {
+  pages.push(sentence(word), picture(word, pic));
+}
+pages.push(`<div class="sentence"><p>The End</p></div>`);
 
 // pos = spread number (two pages: 2s and 2s+1), or page number in one-page mode.
-let pos = 1, single = false, busy = false;
+let pos = 0, single = false, busy = false;
 const lastSpread = () => Math.floor(pages.length / 2);
 const html = n => pages[n - 1] ?? null;     // null = no page on this side
 
 function fill(el, n) {
   el.innerHTML = html(n) ?? '';
   el.classList.toggle('none', html(n) === null);
+  addCover(el, n);
+}
+
+// ---------- Draggable covers ----------
+let moved = {};
+let folded = {};  // page numbers whose picture cover is folded open   // page number -> how far its cover was dragged (fraction of page width)
+
+function addCover(el, n) {
+  const mode = $('mode').value;
+  const target = mode !== 'normal' &&
+    el.querySelector(mode === 'word' ? '.sentence .target' : '.picture .target');
+  if (!target) return;
+
+  const flap = document.createElement('div');
+  const foldable = mode === 'picture';
+  flap.className = 'flap' + (foldable ? ' foldable' : '');
+  flap.tabIndex = 0;
+  flap.setAttribute('role', 'button');
+  flap.setAttribute('aria-label', foldable
+    ? 'Picture cover. Tap or press Enter to fold, drag to move.'
+    : 'Cover. Drag it away, or press Enter.');
+  target.append(flap);
+
+  const place = ([x, y]) => {
+    const fold = foldable ? ` perspective(150cqw) rotateX(${folded[n] ? 120 : 0}deg)` : '';
+    flap.style.transform = `translate(${x * 100}cqw, ${y * 100}cqw)${fold}`;
+    flap.classList.toggle('folded', !!folded[n]);
+  };
+  place(moved[n] || [0, 0]);
+  const toggleFold = () => {
+    flap.classList.add('folding');       // animate the fold, but not dragging
+    folded[n] = !folded[n];
+    place(moved[n] || [0, 0]);
+  };
+
+  let drag = null;
+  flap.onpointerdown = e => {
+    e.stopPropagation();               // do not turn the page
+    e.preventDefault();
+    flap.setPointerCapture(e.pointerId);
+    flap.classList.remove('folding');
+    const page = el.getBoundingClientRect(), box = flap.getBoundingClientRect();
+    drag = {
+      x: e.clientX, y: e.clientY, dragged: false, from: moved[n] || [0, 0], width: page.width,
+      // limits keep the cover inside the page so it cannot get lost
+      minX: page.left - box.left, maxX: page.right - box.right,
+      minY: page.top - box.top,   maxY: page.bottom - box.bottom
+    };
+  };
+  flap.onpointermove = e => {
+    if (!drag) return;
+    // small finger movements still count as a tap
+    if (!drag.dragged && Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 6) return;
+    drag.dragged = true;
+    const dx = Math.max(drag.minX, Math.min(drag.maxX, e.clientX - drag.x));
+    const dy = Math.max(drag.minY, Math.min(drag.maxY, e.clientY - drag.y));
+    moved[n] = [drag.from[0] + dx / drag.width, drag.from[1] + dy / drag.width];
+    place(moved[n]);
+  };
+  flap.onpointerup = e => {
+    e.stopPropagation();
+    if (foldable && drag && !drag.dragged) toggleFold();
+    drag = null;
+  };
+  flap.onpointercancel = () => drag = null;
+  if (!foldable) flap.ondblclick = () => { delete moved[n]; place([0, 0]); };   // cover again
+  flap.onkeydown = e => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    if (foldable) return toggleFold();
+    if (moved[n]) delete moved[n]; else moved[n] = [0, .3];
+    place(moved[n] || [0, 0]);
+  };
 }
 
 const firstPos = () => single ? 1 : 0;
@@ -196,6 +318,9 @@ function goTo(target) {
     {duration: slow ? 800 : 1, easing: 'ease-in-out', fill: 'forwards'}
   ).onfinish = () => {
     pos = target;
+    const shown = single ? [pos] : [pos * 2, pos * 2 + 1];
+    for (const n in moved) if (!shown.includes(+n)) delete moved[n];
+    for (const n in folded) if (!shown.includes(+n)) delete folded[n];
     render();
     leaf.remove();
     busy = false;
@@ -219,7 +344,7 @@ num.onkeydown = e => {
 };
 
 document.addEventListener('keydown', e => {
-  if (e.target === num) return;
+  if (e.target === num || e.target.id === 'mode') return;
   if (e.key === 'ArrowRight') goTo(pos + 1);
   if (e.key === 'ArrowLeft') goTo(pos - 1);
 });
@@ -238,9 +363,16 @@ book.onpointerup = e => {
 };
 
 // load your own page images, sorted by file name
+$('mode').onchange = () => {
+  moved = {};
+  folded = {};
+  if (!busy) render();
+};
+
 $('files').onchange = e => {
   const list = [...e.target.files].sort((a, b) => a.name.localeCompare(b.name, undefined, {numeric: true}));
   if (!list.length || busy) return;
+  moved = {};
   pages = list.map(f => img(URL.createObjectURL(f)));
   pos = firstPos();
   render();
